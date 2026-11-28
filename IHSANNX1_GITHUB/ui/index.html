@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IHSANX1xVELZXD // PERFORMANCE ENGINE</title>
+<style>
+:root{
+  --bg:#070708; --bg2:#0a0a0c; --panel:#111113; --card:#151518; --card2:#1a1a1e;
+  --line:#232328; --line2:#2e2e35; --text:#f3f3f5; --muted:#86868f; --dim:#5a5a63;
+  --white:#ffffff; --ok:#4ade80; --warn:#facc15; --err:#f87171;
+  --mono:'Cascadia Mono','Consolas','Courier New',monospace;
+  --sans:'Bahnschrift','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+.big-x{font-size:1.38em;font-weight:900;color:#fff;line-height:1;display:inline-block;margin:0 1px;text-shadow:0 0 12px rgba(255,255,255,.35)}
+.brand-title{font-family:'Courier New',Courier,monospace;font-weight:400;letter-spacing:.04em;color:#fff}
+.brand-title .b1{font-weight:900}
+.brand-title .bx{font-size:1.05em;font-weight:400;text-transform:lowercase}
+#spPct{font-family:var(--mono);font-size:18px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 0 12px rgba(255,255,255,.35);min-width:52px;text-align:right;display:inline-block}
+#spFill{box-shadow:0 0 12px rgba(255,255,255,.45);transition:none}
+.m-ico{width:34px;height:34px;min-width:34px;border-radius:7px;border:1px solid var(--line);background:#101014;display:flex;align-items:center;justify-content:center;color:#e4e4e8;flex-shrink:0}
+.m-ico svg{width:18px;height:18px;display:block}
+.creator-card{margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}
+.creator-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:#0e0e11;color:#e4e4e8;font:700 11px var(--mono);margin-bottom:5px;transition:.15s}
+.creator-btn:hover{border-color:#fff;background:#17171c;color:#fff}
+.creator-btn span{color:var(--muted);font-size:9.5px}
+.mono{font-family:var(--mono)}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#26262c;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-right:7px;vertical-align:middle}
+.dot.warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}.dot.err{background:var(--err);box-shadow:0 0 8px var(--err)}.dot.off{background:#555;box-shadow:none}
+
+/* ============================== 1. SYSTEM LOAD ============================== */
+#splash{position:fixed;inset:0;z-index:100;background:#050506;display:flex;flex-direction:column;overflow:hidden;transition:opacity .7s ease,visibility .7s ease}
+#splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#introVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.18) brightness(.95);z-index:1}
+.sp-fallback{position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 50% 45%,#222228 0%,#050506 62%)}
+.sp-grid{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.4;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:56px 56px;background-position:center center}
+.sp-radar{position:absolute;left:50%;top:47%;width:min(78vh,760px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.sp-radar .ring{position:absolute;border:1px solid rgba(255,255,255,.07);border-radius:50%}
+.sp-radar .r1{inset:0}.sp-radar .r2{inset:16%}.sp-radar .r3{inset:33%;border-style:dashed;border-color:rgba(255,255,255,.05)}
+.sp-radar .cross{position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)) center/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)) center/100% 1px no-repeat}
+.sp-radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,.09),rgba(255,255,255,0) 18%,transparent 100%);animation:sweep 6s linear infinite;will-change:transform}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.sp-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(5,5,6,0) 36%,rgba(5,5,6,.48) 72%,rgba(5,5,6,.92) 100%)}
+.sp-scan{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.2;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+.sp-top,.sp-mid,.sp-foot{position:relative;z-index:4}
+.sp-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;background:linear-gradient(180deg,rgba(5,5,6,.92),rgba(5,5,6,.55));border-bottom:1px solid rgba(255,255,255,.08)}
+.sp-brand{display:flex;align-items:center;gap:12px}
+.nx{width:34px;height:34px;border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.35);box-shadow:0 0 18px rgba(255,255,255,.22);flex-shrink:0}
+.nx img,.logo .shield img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-brand .t1{font:700 13px var(--mono);letter-spacing:1.2px;display:flex;align-items:center;gap:10px}
+.sp-brand .t2{font:10px var(--mono);color:var(--muted);letter-spacing:1px;margin-top:3px}
+.tag{border:1px solid var(--line2);background:#16161a;color:#ddd;padding:2px 7px;border-radius:4px;font:700 9.5px var(--mono);letter-spacing:1px}
+.sp-stat{display:flex;align-items:center;gap:14px;font:10.5px var(--mono);color:var(--muted);letter-spacing:.8px}
+.sp-stat b{color:#fff;font-weight:700}.sp-stat b.ok{color:var(--ok)}
+.sp-stat .sep{width:1px;height:14px;background:var(--line2)}
+.sp-access{font:700 10px var(--mono);letter-spacing:1px;padding:4px 9px;border:1px solid var(--line2);border-radius:4px;color:#ddd}
+.sp-mid{flex:1;display:flex;justify-content:space-between;align-items:center;padding:16px 26px;gap:20px;min-height:0}
+.sp-col{width:320px;display:flex;flex-direction:column;gap:14px}
+.hud{background:rgba(14,14,16,.84);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:13px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.hud-h{display:flex;justify-content:space-between;align-items:center;font:700 10px var(--mono);letter-spacing:1.3px;color:#cfcfd4;padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.hud-h .chip{font-size:9px;border:1px solid var(--line2);padding:2px 6px;border-radius:3px;color:#bbb;background:#121215}
+.hud-h .ok{color:var(--ok)}
+.hud-row{display:flex;justify-content:space-between;gap:12px;font:10.5px var(--mono);margin-bottom:7px}
+.hud-row span:first-child{color:var(--muted);white-space:nowrap}
+.hud-row b{color:#fff;font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.telemetry{font:10.5px/1.55 var(--mono);color:#d6d6da;height:150px;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.telemetry div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fadeIn .3s ease}
+.telemetry .w{color:var(--warn)}.telemetry .e{color:var(--err)}.telemetry .r{color:#fff;font-weight:700}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.hud-f{display:flex;justify-content:space-between;font:9px var(--mono);color:var(--dim);letter-spacing:1px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.05)}
+.blink{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.wave{display:flex;align-items:flex-end;gap:5px;height:54px;margin:4px 0 12px}
+.wave i{flex:1;min-height:6%;background:linear-gradient(180deg,#fff,#9a9aa2);border-radius:2px;transition:height .55s cubic-bezier(.3,.7,.3,1);box-shadow:0 0 8px rgba(255,255,255,.18)}
+.integrity-text{font-size:11.5px;line-height:1.55;color:#b9b9c0;margin-bottom:12px;min-height:54px}
+.btn-launch{width:100%;padding:10px;border:1px solid #fff;border-radius:4px;background:#fff;color:#000;font:800 10.5px var(--mono);letter-spacing:1.4px;transition:.2s}
+.btn-launch:disabled{background:transparent;color:#888;border-color:var(--line2);opacity:1}
+.btn-launch:not(:disabled):hover{box-shadow:0 0 18px rgba(255,255,255,.35)}
+.sp-foot{padding:12px 110px 16px;background:linear-gradient(0deg,rgba(5,5,6,.96),rgba(5,5,6,.6));border-top:1px solid rgba(255,255,255,.07)}
+.sp-foot-row{display:flex;align-items:center;gap:16px;font:700 11.5px var(--mono);letter-spacing:1px}
+.sp-foot-row .status{flex:1;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sp-foot-row .eta{color:var(--muted);font-weight:400;font-size:10px}.sp-foot-row .eta b{color:#ddd}
+#spPct{font-size:13px;min-width:44px;text-align:right}
+.sp-bar{height:4px;background:#1d1d21;border-radius:3px;margin:9px 0;overflow:hidden}
+#spFill{height:100%;width:0;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.6)}
+.sp-foot-row.small{font:400 9.5px var(--mono);color:var(--muted);gap:10px}
+.sp-foot-row.small .right{margin-left:auto}
+kbd{font:700 9px var(--mono);background:#e8e8ea;color:#000;padding:2px 6px;border-radius:3px;margin:0 4px}
+
+/* ============================== APP SHELL ============================== */
+.app{display:flex;height:100vh;width:100vw}
+.side{width:248px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 4px 10px}
+.logo .shield{width:36px;height:36px;min-width:36px;max-width:36px;flex:0 0 36px;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#121215}
+.logo > div{min-width:0;flex:1}
+.logo h1{font-size:13px;letter-spacing:.4px;white-space:nowrap;line-height:1.15}
+.logo small{display:flex;align-items:center;gap:6px;font:9.5px var(--mono);color:var(--muted);letter-spacing:.7px;margin-top:3px}
+.logo .tag{flex-shrink:0;font-size:8px;padding:1px 5px}
+.logo-sub{font:700 9.5px var(--mono);color:#cfcfd4;letter-spacing:1px;padding:0 4px 12px;border-bottom:1px solid var(--line)}
+.nav-sec{font:700 9.5px var(--mono);color:var(--dim);letter-spacing:1.4px;margin:16px 8px 6px}
+.nav{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;border:0;border-left:2px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-size:13px;margin-bottom:2px;transition:.15s}
+.nav:hover{background:#141418;color:#fff}
+.nav.active{background:#1c1c21;color:#fff;font-weight:600;border-left-color:#fff}
+.nav svg{width:16px;height:16px;flex-shrink:0}
+.nav .cnt{margin-left:auto;font:700 9.5px var(--mono);background:#222228;padding:1px 6px;border-radius:3px;color:#ddd}
+.side-foot{margin-top:auto;border:1px solid var(--line);border-radius:7px;padding:11px;background:#0d0d10}
+.sf-row{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted);letter-spacing:.8px;margin-bottom:7px}
+.sf-row b{color:#fff}.sf-row b.ok{color:var(--ok)}.sf-row b.warn{color:var(--warn)}
+.btn-admin{width:100%;margin-top:6px;padding:7px;border:1px solid var(--line2);background:#17171b;color:#fff;border-radius:4px;font:700 10px var(--mono);letter-spacing:1px}
+.btn-admin:hover{background:#222228}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:52px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid var(--line);font-size:12px;background:#08080a}
+.crumb{color:var(--muted)}.crumb b{color:#fff}
+.pill{border:1px solid var(--line2);background:#131317;padding:4px 9px;border-radius:4px;font:10.5px var(--mono);color:#d4d4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.op{font:700 10.5px var(--mono);letter-spacing:1px}
+.scroll{flex:1;overflow-y:auto;padding:22px}
+.page{display:none;animation:pageIn .25s ease}.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* hero */
+.hero{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;background:linear-gradient(135deg,#131316,#0e0e10);border:1px solid var(--line);border-radius:9px;padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.05);box-shadow:0 0 0 40px rgba(255,255,255,.015),0 0 0 80px rgba(255,255,255,.01);pointer-events:none}
+.hero .badge{display:inline-flex;align-items:center;font:700 10px var(--mono);letter-spacing:1px;border:1px solid var(--line2);background:#18181c;padding:5px 9px;border-radius:4px}
+.hero .ver{font:700 10px var(--mono);color:var(--muted);letter-spacing:1px;margin-top:10px}
+.hero h2{font:800 30px var(--sans);letter-spacing:1px;margin-top:4px}
+.hero p{font-size:12.5px;color:var(--muted);max-width:470px;margin-top:6px;line-height:1.55}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:5px;font-size:12.5px;padding:10px 15px;border:1px solid var(--line2);background:#18181c;color:#fff;transition:.15s;white-space:nowrap}
+.btn:hover:not(:disabled){background:#222228}
+.btn.primary{background:#fff;color:#000;border-color:#fff;font-weight:700}
+.btn.primary:hover:not(:disabled){background:#e3e3e6}
+.btn.sm{padding:6px 10px;font-size:11px}
+.btn svg{width:14px;height:14px}
+
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:15px 16px;min-width:0}
+.m-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.m-label{display:flex;align-items:center;gap:7px;font:700 10px var(--mono);color:var(--muted);letter-spacing:.9px;text-transform:uppercase}
+.m-label svg{width:14px;height:14px;color:#ddd}
+.m-tag{font:700 9px var(--mono);border:1px solid var(--line2);padding:2px 6px;border-radius:3px;color:#ccc;white-space:nowrap}
+.m-val{display:flex;align-items:baseline;gap:8px;margin:12px 0 8px;font:800 24px var(--sans)}
+.m-val small{font:600 11px var(--mono);color:var(--muted)}
+.m-val .right{margin-left:auto;font:600 10.5px var(--mono);color:#ccc}
+.bar{height:4px;background:#222227;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .6s ease}
+.m-sub{display:flex;justify-content:space-between;gap:8px;font:10px var(--mono);color:var(--muted);margin-top:9px;white-space:nowrap}
+.m-sub b{color:#e5e5e8;overflow:hidden;text-overflow:ellipsis}
+.spark{display:flex;align-items:flex-end;gap:2px;height:22px;margin-top:2px}
+.spark i{flex:1;background:#3a3a42;border-radius:1px;min-height:2px;transition:height .4s}
+.spark i:last-child{background:#fff}
+
+/* section header */
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 12px;flex-wrap:wrap}
+.sec-h h3{font:800 15px var(--sans);letter-spacing:.8px;display:flex;align-items:center;gap:8px}
+.sec-h h3::before{content:"";width:8px;height:8px;background:#fff;display:inline-block}
+.sec-h p{font-size:12px;color:var(--muted);margin-top:4px}
+.sec-h .meta{display:flex;gap:8px;align-items:center;font:700 10px var(--mono);letter-spacing:.8px}
+
+/* module cards */
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.mod{display:flex;gap:13px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 15px;transition:border-color .2s}
+.mod.on{border-color:#3a3a42}
+.mod.unsup{opacity:.62}
+.mod .ic{width:34px;height:34px;flex-shrink:0;border:1px solid var(--line2);border-radius:7px;display:grid;place-items:center;background:#16161a}
+.mod .ic svg{width:16px;height:16px}
+.mod .body{flex:1;min-width:0}
+.mod .ttl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:700;font-size:13px}
+.mod .desc{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:5px}
+.mod .reason{font:10px var(--mono);color:var(--warn);margin-top:6px}
+.b{font:700 9px var(--mono);letter-spacing:.6px;padding:2px 6px;border-radius:3px;border:1px solid var(--line2);color:#aaa;white-space:nowrap}
+.b.on{color:#000;background:#fff;border-color:#fff}.b.adm{color:var(--warn);border-color:#4a4220}.b.rst{color:#9ecbff;border-color:#24384f}
+.b.cat{color:#bbb}
+.switch{position:relative;width:42px;height:23px;flex-shrink:0;margin-top:4px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:#2a2a30;border-radius:23px;transition:.2s;cursor:pointer;border:1px solid #34343b}
+.switch span::before{content:"";position:absolute;width:17px;height:17px;left:2px;top:2px;border-radius:50%;background:#8a8a92;transition:.2s}
+.switch input:checked+span{background:#fff;border-color:#fff}
+.switch input:checked+span::before{transform:translateX(19px);background:#000}
+.switch input:disabled+span{cursor:not-allowed;opacity:.4}
+.switch.busy span::before{animation:pulse .7s infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+
+/* chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip-f{border:1px solid var(--line2);background:#121215;color:var(--muted);padding:7px 13px;border-radius:5px;font:700 11px var(--mono);letter-spacing:.6px;transition:.15s}
+.chip-f:hover{color:#fff}
+.chip-f.active{background:#fff;color:#000;border-color:#fff}
+.chip-f em{font-style:normal;opacity:.6;margin-left:6px}
+
+/* panels */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px;min-width:0;display:flex;flex-direction:column}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.panel-h h4{font:800 13px var(--sans);letter-spacing:.7px;display:flex;align-items:center;gap:8px}
+.panel-h h4 svg{width:15px;height:15px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 11px;font-size:12px;border:1px solid var(--line);background:#0d0d10;border-radius:5px;margin-bottom:6px}
+.kv span{color:var(--muted);white-space:nowrap}
+.kv b{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:11.5px}
+.panel-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:12px;font:10px var(--mono);color:var(--muted)}
+.logs{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.log{border:1px solid var(--line);background:#0d0d10;border-radius:5px;padding:8px 10px;font-size:11.5px;line-height:1.45;border-left:2px solid #555}
+.log.ok{border-left-color:var(--ok)}.log.warn{border-left-color:var(--warn)}.log.error{border-left-color:var(--err)}
+.log .lh{display:flex;gap:8px;font:700 10.5px var(--mono);margin-bottom:2px}
+.log .lh em{font-style:normal;color:var(--muted);font-weight:400}
+.log .lm{color:#c4c4ca;word-break:break-word}
+.empty{font:11px var(--mono);color:var(--dim);padding:14px;text-align:center;border:1px dashed var(--line2);border-radius:6px}
+table.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{text-align:left;font:700 9.5px var(--mono);color:var(--muted);letter-spacing:.8px;padding:8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid #1a1a1f;font-family:var(--mono)}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.field label{font:700 10px var(--mono);color:var(--muted);letter-spacing:.8px;display:flex;justify-content:space-between}
+.field label b{color:#fff}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:#26262c;border-radius:3px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 0 8px rgba(255,255,255,.4)}
+select,input[type=number]{background:#0d0d10;border:1px solid var(--line2);color:#fff;border-radius:5px;padding:8px 10px;font:12px var(--mono);outline:none}
+select:focus,input[type=number]:focus{border-color:#555}
+.check{display:flex;align-items:center;gap:8px;font-size:12px;color:#ccc;margin-bottom:14px;cursor:pointer}
+.check input{accent-color:#fff;width:14px;height:14px}
+.big{font:800 26px var(--sans)}
+.note{font-size:11px;color:var(--muted);line-height:1.5}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* toast & modal */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px;max-width:420px}
+.toast{background:#141417;border:1px solid var(--line2);border-left:3px solid #fff;border-radius:6px;padding:11px 14px;font-size:12px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:toastIn .25s ease}
+.toast.ok{border-left-color:var(--ok)}.toast.warn{border-left-color:var(--warn)}.toast.error{border-left-color:var(--err)}
+.toast b{display:block;font:700 10px var(--mono);letter-spacing:1px;margin-bottom:3px}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#modal{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+#modal.show{display:flex}
+.modal-box{width:440px;background:#121215;border:1px solid var(--line2);border-radius:9px;padding:20px}
+.modal-box h4{font:800 15px var(--sans);margin-bottom:8px}
+.modal-box p{font-size:12.5px;color:#bdbdc4;line-height:1.55;margin-bottom:16px}
+.modal-box .row-btns{justify-content:flex-end}
+.offline{display:none;background:#2a1414;border-bottom:1px solid #4d2020;color:#fca5a5;font:11px var(--mono);padding:7px 22px}
+.offline.show{display:block}
+@media (max-width:1250px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mods{grid-template-columns:1fr}.sp-col{width:280px}}
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- 1. SYSTEM LOAD / SPLASH                                                 -->
+<!-- ===================================================================== -->
+<div id="splash">
+  <div class="sp-fallback"></div>
+  <video id="introVideo" muted loop playsinline autoplay preload="auto" disablepictureinpicture>
+    <source id="introSource" src="../assets/intro.mp4" type="video/mp4" />
+  </video>
+  <div class="sp-grid"></div>
+  <div class="sp-radar"><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="cross"></i><i class="sweep"></i></div>
+  <div class="sp-vignette"></div>
+  <div class="sp-scan"></div>
+
+  <header class="sp-top">
+    <div class="sp-brand">
+      <div class="nx"><img src="../assets/logo.jpg" alt="IHSANNX1" /></div>
+      <div>
+        <div class="t1"><span class="brand-title">IHSANX<span class="b1">1</span><span class="bx">x</span>VELZXD</span> // ENGINE <span class="tag">WIN-OPT SYSTEM</span></div>
+        <div class="t2">PROTOCOL: HARDWARE SCAN &amp; REVERSIBLE SAFE-TWEAK ENGINE</div>
+      </div>
+    </div>
+    <div class="sp-stat">
+      <span><i class="dot warn" id="spDaemonDot"></i>DAEMON: <b id="spDaemon">SCANNING</b></span><span class="sep"></span>
+      <span>TIMER RES: <b id="spTimer">--</b></span><span class="sep"></span>
+      <span>CPU THREADS: <b id="spThreads">--</b></span>
+    </div>
+    <div class="sp-access" id="spAccess">AKSES: --</div>
+  </header>
+
+  <main class="sp-mid">
+    <section class="sp-col">
+      <div class="hud">
+        <div class="hud-h"><span>HARDWARE DETECTION</span><span class="chip" id="spSrc">WMI // CIM</span></div>
+        <div class="hud-row"><span>GPU Adapter:</span><b id="spGpu">memindai...</b></div>
+        <div class="hud-row"><span>Vendor / Profil:</span><b id="spVendor">--</b></div>
+        <div class="hud-row"><span>Processor:</span><b id="spCpu">--</b></div>
+        <div class="hud-row"><span>Memori Fisik:</span><b id="spRam">--</b></div>
+        <div class="hud-row"><span>Resolusi Layar:</span><b id="spRes">--</b></div>
+        <div class="hud-row" style="margin-bottom:0"><span>Scaling / Refresh:</span><b id="spScale">--</b></div>
+      </div>
+      <div class="hud">
+        <div class="hud-h"><span>DIAGNOSTIC TELEMETRY</span><i class="blink"></i></div>
+        <div class="telemetry" id="spLog"></div>
+        <div class="hud-f"><span id="spOs">TARGET: --</span><span id="spVer">v--</span></div>
+      </div>
+    </section>
+
+    <section class="sp-col">
+      <div class="hud">
+        <div class="hud-h"><span>KERNEL / SYSTEM WAVE</span><span id="spCores">-- CORE</span></div>
+        <div class="wave" id="spWave"></div>
+        <div class="hud-row"><span>CPU Load (real-time):</span><b id="spCpuLoad">--</b></div>
+        <div class="hud-row" style="margin-bottom:0"><span>RAM Load:</span><b id="spRamLoad">--</b></div>
+      </div>
+      <div class="hud">
+        <div class="hud-h"><span>SYSTEM INTEGRITY</span><span class="ok" id="spIntegrity">0% ARMED</span></div>
+        <div class="integrity-text" id="spIntegrityText">Memverifikasi hak akses, restore point, dan profil optimasi yang aman untuk perangkat ini...</div>
+        <button class="btn-launch" id="btnLaunch" disabled>LAUNCH CONSOLE [STANDBY]</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <div class="sp-foot-row">
+      <span class="status"><i class="dot warn" id="spStatusDot"></i><span id="spStatus">INITIALIZING IHSANNX1 ENGINE...</span></span>
+      <span class="eta">ESTIMATED: <b id="spEta">--</b></span>
+      <b id="spPct">0%</b>
+    </div>
+    <div class="sp-bar"><div id="spFill"></div></div>
+    <div class="sp-foot-row small">
+      <span id="spSub1">SYNCING HARDWARE AFFINITY</span><span>|</span><span id="spSub2">ALLOCATING TELEMETRY BUFFER</span>
+      <span class="right">PRESS <kbd>SPACE</kbd> TO ACCELERATE</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================================================================== -->
+<!-- APP SHELL                                                               -->
+<!-- ===================================================================== -->
+<div class="app" id="app">
+  <aside class="side">
+    <div class="logo">
+      <div class="shield" style="overflow:hidden;padding:0"><img src="../assets/logo.jpg" alt="IHSANNX1" /></div>
+      <div>
+        <h1 class="brand-title">IHSANX<span class="b1">1</span><span class="bx">x</span>VELZXD</h1>
+        <small>KERNEL ENGINE <span class="tag">OPTIMIZER</span></small>
+      </div>
+    </div>
+    <div class="logo-sub">OPTIMIZER // PERFORMANCE ENGINE</div>
+
+    <div class="nav-sec">UTAMA</div>
+    <button class="nav active" data-page="home"><span data-icon="home"></span>Beranda</button>
+    <div class="nav-sec">MODUL OPTIMASI</div>
+    <button class="nav" data-page="features"><span data-icon="sliders"></span>Fitur &amp; Filter<span class="cnt" id="navActive">0</span></button>
+    <button class="nav" data-page="aim"><span data-icon="target"></span>Aim Settings<span class="cnt" id="navAim">OFF</span></button>
+    <button class="nav" data-page="regedit"><span data-icon="cpu"></span>Regedit Tweaks<span class="cnt" id="navReg">READY</span></button>
+    <button class="nav" data-page="input"><span data-icon="mouse"></span>Pengaturan Input &amp; DPI</button>
+    <button class="nav" data-page="emulator"><span data-icon="gamepad"></span>Profil Emulator</button>
+    <div class="nav-sec">KEAMANAN</div>
+    <button class="nav" data-page="logs"><span data-icon="list"></span>Log Aktivitas</button>
+    <div class="nav-sec">KONFIGURASI</div>
+    <button class="nav" data-page="settings"><span data-icon="sliders"></span>Pengaturan</button>
+
+    <div class="creator-card">
+      <div class="nav-sec" style="margin:0 0 8px 2px">PROFIL PEMBUAT (TIKTOK)</div>
+      <button class="creator-btn" data-url="https://www.tiktok.com/@ihsanxit">@ihsanxit <span>TIKTOK &rarr;</span></button>
+      <button class="creator-btn" data-url="https://www.tiktok.com/@emu_velz" style="margin-bottom:0">@emu_velz <span>TIKTOK &rarr;</span></button>
+    </div>
+
+    <div class="side-foot">
+      <div class="sf-row"><span>INTEGRITAS SISTEM</span><b id="sfBackup">--</b></div>
+      <div class="sf-row"><span>LATENSI</span><b id="sfPing">--</b></div>
+      <div class="sf-row"><span>HAK AKSES</span><b id="sfAdmin">--</b></div>
+      <div class="sf-row" style="margin-bottom:0"><span>UPTIME</span><b id="sfUptime">--</b></div>
+      <button class="btn-admin" id="btnAdmin" style="display:none">JALANKAN SEBAGAI ADMIN</button>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="top">
+      <span class="crumb">Beranda / <b id="crumb">Konsol Utama</b></span>
+      <span class="pill" id="topMods">Modul: --</span>
+      <span class="pill" id="topEmu">Emulator: --</span>
+      <div class="right">
+        <span class="op"><i class="dot" id="opDot"></i><span id="opText">OPERASIONAL</span></span>
+        <span class="pill" id="topAdmin">--</span>
+      </div>
+    </div>
+    <div class="offline" id="offline">BACKEND PYTHON TIDAK TERHUBUNG - jalankan aplikasi melalui: python backend.py</div>
+
+    <div class="scroll" id="scroll">
+
+      <!-- =============================== 2. HOME =============================== -->
+      <div class="page active" id="page-home">
+        <div class="hero">
+          <div>
+            <span class="badge"><i class="dot" id="heroDot"></i><span id="heroBadge">STATUS: MEMUAT...</span></span>
+            <div class="ver mono" id="heroVer">VERSI ENGINE: --</div>
+            <h2>OPTIMIZER TOOLS</h2>
+            <p>Pusat kendali kinerja sistem operasi, latensi perangkat input, dan akselerasi emulator untuk semua spek PC/Laptop (Intel, AMD Ryzen, iGPU, GTX, RTX). Setiap perubahan dicatat otomatis ke restore point sebelum dieksekusi.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn primary" id="btnOptimize"><span data-icon="bolt"></span>Aktifkan Optimasi Penuh</button>
+            <button class="btn" id="btnRestore"><span data-icon="undo"></span>Pulihkan Pengaturan Baku</button>
+            <button class="btn" id="btnBackup"><span data-icon="save"></span>Buat Backup Snapshot</button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="m-head"><span class="m-label"><span data-icon="cpu"></span>Beban CPU</span><span class="m-tag" id="mCpuTag">-- T</span></div>
+            <div class="m-val"><span id="mCpu">--%</span><span class="right" id="mCpuState">--</span></div>
+            <div class="bar"><i id="mCpuBar"></i></div>
+            <div class="m-sub"><span>Frekuensi</span><b id="mCpuFreq">--</b></div>
+            <div class="m-sub"><span>Prosesor</span><b id="mCpuName">--</b></div>
+          </div>
+          <div class="metric">
+            <div class="m-head"><span class="m-label"><span data-icon="ram"></span>Penggunaan RAM</span><span class="m-tag" id="mRamTag">--%</span></div>
+            <div class="m-val"><span id="mRam">-- GB</span><small id="mRamTotal">/ -- GB</small></div>
+            <div class="bar"><i id="mRamBar"></i></div>
+            <div class="m-sub"><span>Tersedia</span><b id="mRamFree">--</b></div>
+            <div class="m-sub"><span>Emulator</span><b id="mRamEmu">--</b></div>
+          </div>
+          <div class="metric">
+            <div class="m-head"><span class="m-label"><span data-icon="monitor"></span>Resolusi &amp; GPU</span><span class="m-tag" id="mGpuTag">--</span></div>
+            <div class="m-val"><span id="mRes">--</span><small id="mHz">--</small></div>
+            <div class="m-sub"><span>GPU Aktif</span><b id="mGpu">--</b></div>
+            <div class="m-sub"><span>Scaling / Rek. DPI</span><b id="mScale">--</b></div>
+            <div class="m-sub"><span>Mode</span><b id="mGpuMode">--</b></div>
+          </div>
+          <div class="metric">
+            <div class="m-head"><span class="m-label"><span data-icon="wifi"></span>Latensi Jaringan</span><span class="m-tag" id="mPingTag">TCP</span></div>
+            <div class="m-val"><span id="mPing">-- ms</span><span class="right" id="mPingState">--</span></div>
+            <div class="spark" id="mSpark"></div>
+            <div class="m-sub"><span>Target</span><b id="mPingHost">--</b></div>
+            <div class="m-sub"><span>Timer Res.</span><b id="mTimer">--</b></div>
+          </div>
+        </div>
+
+        <div class="sec-h">
+          <div><h3>PENGENDALIAN MODUL UTAMA</h3><p>Toggle cepat modul inti. Status dibaca langsung dari sistem (Registry / Windows API), bukan angka statis.</p></div>
+          <div class="meta"><span class="pill" id="quickCount">-- MODUL AKTIF</span><span class="pill" id="quickProfile">PROFIL: --</span></div>
+        </div>
+        <div class="mods" id="quickMods"></div>
+
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="gamepad"></span>STATUS PENYELARASAN HARDWARE &amp; EMULATOR</h4><span class="b" id="emuBadge">--</span></div>
+            <div class="kv"><span>Target Terdeteksi</span><b id="kvEmu">--</b></div>
+            <div class="kv"><span>Prioritas CPU Emulator</span><b id="kvPrio">--</b></div>
+            <div class="kv"><span>Beban Emulator</span><b id="kvEmuLoad">--</b></div>
+            <div class="kv"><span>GPU Utama</span><b id="kvGpu">--</b></div>
+            <div class="kv"><span>Profil GPU Adaptif</span><b id="kvProfile">--</b></div>
+            <div class="kv"><span>Rekomendasi Emulator</span><b id="kvRec">--</b></div>
+            <div class="panel-f"><span>Pembaruan otomatis: setiap 1.000 ms</span><button class="btn sm" id="btnRescan"><span data-icon="refresh"></span>Pindai Ulang Target</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="list"></span>CATATAN AKTIVITAS SISTEM TERKINI</h4><span class="b" id="logCount">0 PERISTIWA</span></div>
+            <div class="logs" id="homeLogs" style="max-height:290px"></div>
+            <div class="panel-f"><span>Penyimpanan: logs/ihsannx1.log</span><button class="btn sm" id="btnExport"><span data-icon="download"></span>Unduh Laporan Lengkap</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================== 3. FITUR & FILTER =============================== -->
+      <div class="page" id="page-features">
+        <div class="sec-h">
+          <div><h3>FITUR &amp; FILTER SISTEM</h3><p>Semua modul dimulai dalam keadaan NONAKTIF. Klik 1x pada filter atau toggle untuk langsung menerapkan pengaturan secara aman &amp; dapat dibalik.</p></div>
+          <div class="meta">
+            <button class="btn sm primary" id="btnCatAll"><span data-icon="bolt"></span>Aktifkan Kategori Ini (1x Klik)</button>
+            <button class="btn sm" id="btnCatRestore"><span data-icon="undo"></span>Pulihkan Baku (1x Klik)</button>
+            <span class="pill" id="featCount">--</span><span class="pill" id="featAdmin">--</span>
+          </div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="mods" id="featMods"></div>
+
+        <div class="sec-h"><div><h3>PANEL KALIBRASI OTOMATIS</h3><p>Auto-detect resolusi layar (DPI-aware), rekomendasi DPI emulator BlueStacks / MSI App Player, dan Mouse DPI.</p></div></div>
+        <div class="grid3">
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="monitor"></span>RESOLUSI TERDETEKSI</h4><span class="b" id="fcTier">--</span></div>
+            <div class="big mono" id="fcRes">--</div>
+            <div class="kv" style="margin-top:10px"><span>Scaling Windows</span><b id="fcScale">--</b></div>
+            <div class="kv"><span>Refresh Rate</span><b id="fcHz">--</b></div>
+            <div class="kv"><span>Metode</span><b id="fcMethod">--</b></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="gamepad"></span>REKOMENDASI EMULATOR</h4></div>
+            <div class="big mono" id="fcDpi">-- DPI</div>
+            <div class="kv" style="margin-top:10px"><span>Resolusi Emulator</span><b id="fcEmuRes">--</b></div>
+            <div class="kv"><span>Max FPS</span><b id="fcFps">--</b></div>
+            <div class="kv"><span>Instance Terdeteksi</span><b id="fcInst">--</b></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="mouse"></span>MOUSE (LIVE WINDOWS API)</h4></div>
+            <div class="big mono" id="fcSens">--/20</div>
+            <div class="kv" style="margin-top:10px"><span>Enhance Pointer Precision</span><b id="fcAccel">--</b></div>
+            <div class="kv"><span>Rekomendasi</span><b>10/20 (1:1) + Accel OFF</b></div>
+            <div class="row-btns" style="margin-top:auto;padding-top:10px">
+              <button class="btn primary sm" id="btnCalRec"><span data-icon="bolt"></span>Terapkan Rekomendasi</button>
+              <button class="btn sm" data-goto="input">Kalibrasi Manual</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================== INPUT & DPI =============================== -->
+      <div class="page" id="page-input">
+        <div class="sec-h"><div><h3>PENGATURAN INPUT &amp; DPI</h3><p>Nilai dibaca langsung dari SystemParametersInfoW dan diterapkan seketika tanpa restart. Backup dibuat sebelum perubahan.</p></div></div>
+        <div class="grid3" style="margin-bottom:14px">
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="monitor"></span>DETEKSI LAYAR</h4><span class="b" id="inTier">--</span></div>
+            <div class="kv"><span>Resolusi Fisik</span><b id="inRes">--</b></div>
+            <div class="kv"><span>Resolusi Logis</span><b id="inLog">--</b></div>
+            <div class="kv"><span>Scaling / DPI</span><b id="inScale">--</b></div>
+            <div class="kv"><span>Refresh / Monitor</span><b id="inHz">--</b></div>
+            <div class="kv"><span>DPI Awareness</span><b id="inMethod">--</b></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="mouse"></span>MOUSE &amp; KEYBOARD (LIVE)</h4></div>
+            <div class="kv"><span>Pointer Speed</span><b id="inSpeed">--</b></div>
+            <div class="kv"><span>Multiplier Windows</span><b id="inMult">--</b></div>
+            <div class="kv"><span>Enhance Pointer Precision</span><b id="inAccel">--</b></div>
+            <div class="kv"><span>Threshold 1 / 2</span><b id="inThr">--</b></div>
+            <div class="kv"><span>Keyboard Delay / Rate</span><b id="inKb">--</b></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="target"></span>KALKULATOR eDPI</h4></div>
+            <div class="field"><label>DPI HARDWARE MOUSE <b id="hwDpiVal">800</b></label><input type="number" id="hwDpi" value="800" min="100" max="32000" step="50" /></div>
+            <div class="note">DPI efektif = DPI hardware x multiplier Windows (sesuai slider sensitivitas di panel kalibrasi).</div>
+            <div class="big mono" id="effDpi" style="margin-top:12px">--</div>
+            <div class="note" id="effNote">--</div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="sliders"></span>KALIBRASI MANUAL</h4><span class="b" id="calEmuState">--</span></div>
+            <div class="field"><label>SENSITIVITAS POINTER WINDOWS <b id="calSensVal">10 / 20</b></label><input type="range" id="calSens" min="1" max="20" value="10" /></div>
+            <div class="field"><label>DPI EMULATOR (BLUESTACKS / MSI) <b id="calDpiRec">REK: --</b></label>
+              <select id="calDpi"><option value="160">160 DPI (Low)</option><option value="240">240 DPI (Medium)</option><option value="320" selected>320 DPI (High)</option><option value="360">360 DPI (HD+)</option><option value="400">400 DPI (QHD)</option><option value="440">440 DPI (QHD+)</option><option value="480">480 DPI (Very High)</option></select>
+            </div>
+            <label class="check"><input type="checkbox" id="calAccel" checked /> Matikan Enhance Pointer Precision (akselerasi mouse)</label>
+            <div class="row-btns">
+              <button class="btn primary" id="btnCalApply"><span data-icon="check"></span>Terapkan Kalibrasi</button>
+              <button class="btn" id="btnCalRec2"><span data-icon="bolt"></span>Gunakan Rekomendasi</button>
+              <button class="btn" id="btnCalRestore"><span data-icon="undo"></span>Pulihkan Baku (1x Klik)</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="gamepad"></span>INSTANCE EMULATOR (bluestacks.conf)</h4></div>
+            <div id="calInstances"></div>
+            <div class="panel-f"><span>Perubahan .conf berlaku saat emulator dibuka ulang. File asli dibackup ke backup/emulator/.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================== EMULATOR =============================== -->
+      <div class="page" id="page-emulator">
+        <div class="sec-h"><div><h3>PROFIL EMULATOR</h3><p>Deteksi HD-Player.exe (BlueStacks 5 / MSI App Player 5), prioritas CPU (maks. HIGH, tidak pernah Realtime), dan konfigurasi instance.</p></div>
+          <div class="meta"><button class="btn sm" id="btnEmuRefresh"><span data-icon="refresh"></span>Pindai Ulang</button></div></div>
+        <div class="grid2" style="margin-bottom:14px">
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="gamepad"></span>PROSES EMULATOR</h4><span class="b" id="epBadge">--</span></div>
+            <div class="kv"><span>Emulator</span><b id="epName">--</b></div>
+            <div class="kv"><span>PID / Instance</span><b id="epPid">--</b></div>
+            <div class="kv"><span>Prioritas</span><b id="epPrio">--</b></div>
+            <div class="kv"><span>CPU / RAM</span><b id="epLoad">--</b></div>
+            <div class="kv"><span>Executable</span><b id="epExe">--</b></div>
+            <div class="row-btns" style="margin-top:8px">
+              <button class="btn primary sm" id="btnEmuBoost"><span data-icon="bolt"></span>Boost Prioritas HIGH</button>
+              <button class="btn sm" id="btnEmuLaunch"><span data-icon="play"></span>Luncurkan Emulator Boosted</button>
+              <button class="btn sm" id="btnEmuCache"><span data-icon="trash"></span>Bersihkan Cache QML</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="folder"></span>INSTALASI TERDETEKSI</h4></div>
+            <div id="epInstalls"></div>
+            <div class="panel-f"><span id="epAuto">Auto-boost: --</span><button class="btn sm" data-folder="backup"><span data-icon="folder"></span>Folder Backup</button></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom:14px">
+          <div class="panel-h"><h4><span data-icon="bolt"></span>FPS UNCAP ENGINE (STELLARY / UncapEngine.dll)</h4><span class="b" id="ucBadge">STANDBY</span></div>
+          <div class="grid3" style="margin-bottom:10px">
+            <div class="kv"><span>Live FPS</span><b id="ucFps">--</b></div>
+            <div class="kv"><span>Frame Time (Avg / P95)</span><b id="ucMs">--</b></div>
+            <div class="kv"><span>Frames / Status</span><b id="ucFrames">--</b></div>
+          </div>
+          <div class="row-btns" style="align-items:center">
+            <select id="ucMult" style="width:150px"><option value="2" selected>Boost 2x FPS</option><option value="3">Boost 3x FPS</option><option value="4">Boost 4x FPS</option></select>
+            <button class="btn primary sm" id="btnUncapOn"><span data-icon="bolt"></span>Aktifkan Boost FPS</button>
+            <button class="btn sm" id="btnUncapOff"><span data-icon="undo"></span>Pulihkan Normal</button>
+            <span class="note" style="margin-left:auto">Menggunakan UncapEngine.dll via WH_GETMESSAGE (butuh Administrator).</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h4><span data-icon="list"></span>KONFIGURASI INSTANCE</h4></div>
+          <div id="epConfs"></div>
+        </div>
+      </div>
+
+      <!-- =============================== AIM SETTINGS =============================== -->
+      <div class="page" id="page-aim">
+        <div class="sec-h">
+          <div><h3>AIM SETTINGS (SECRET INPUT PRECISION)</h3><p>Pengaturan input Windows sah (bukan cheat) untuk menghilangkan delay tembakan, delay ganti senjata, dan menjaga drag vertikal ke kepala tetap konsisten sesuai resolusi &amp; DPI emulator Anda (tanpa sensi FF).</p></div>
+          <div class="meta">
+            <button class="btn sm primary" id="btnAimRun"><span data-icon="bolt"></span>Aktifkan Aim Settings (1x Klik)</button>
+            <button class="btn sm" id="btnAimRestore"><span data-icon="undo"></span>Pulihkan Baku (1x Klik)</button>
+          </div>
+        </div>
+        <div class="grid3" style="margin-bottom:14px">
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="target"></span>PROFIL EMULATOR PENGGUNA</h4><span class="b" id="aimBadge">OFF</span></div>
+            <div class="kv"><span>Resolusi Emulator</span><b id="aimEmuRes">--</b></div>
+            <div class="kv"><span>DPI Emulator</span><b id="aimEmuDpi">--</b></div>
+            <div class="kv"><span>Saran Mouse DPI</span><b id="aimRecDpi">--</b></div>
+            <div class="note" id="aimNote" style="margin-top:8px">--</div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="mouse"></span>STATUS INPUT PRESISI</h4></div>
+            <div class="kv"><span>Raw Input 1:1 (Accel OFF)</span><b id="aimRaw">--</b></div>
+            <div class="kv"><span>Linear Aim Curve 1:1</span><b id="aimCurve">--</b></div>
+            <div class="kv"><span>Keyboard Anti-Delay</span><b id="aimKb">--</b></div>
+            <div class="kv"><span>Pointer Speed Windows</span><b id="aimSens">--</b></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h4><span data-icon="sliders"></span>MANFAAT PENYELARASAN</h4></div>
+            <div class="note" style="line-height:1.7">
+              • <b>Linear Curve 1:1</b>: Menyamakan kurva SmoothMouseX/Y agar drag ke kepala stabil tanpa percepatan mendadak.<br>
+              • <b>Keyboard Delay 0 / Rate 31</b>: Mengurangi delay saat ganti senjata cepat atau gloo wall.<br>
+              • <b>100% Aman</b>: Seluruh nilai dicatat di <code>restore_point.json</code> dan kembali identik saat dipulihkan.
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h4><span data-icon="target"></span>AUTO DRAG TO HEAD (MOUSE KLIK KIRI = TEMBAK)</h4><span class="b" id="dragBadge">OFF</span></div>
+          <div class="grid2" style="margin-bottom:10px">
+            <div>
+              <div class="mod" style="margin-bottom:10px">
+                <div class="ic"><span data-icon="mouse"></span></div>
+                <div class="body">
+                  <div class="ttl">Aktifkan Auto Drag to Head</div>
+                  <div class="desc">Saat <b>Mouse Klik Kiri</b> (tombol tembak) ditahan, sistem membantu menarik kursor ke atas secara halus menuju head musuh.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="dragOn"><span></span></label>
+              </div>
+              <div class="field"><label>FILTER MODE DRAG</label>
+                <div class="chips" style="margin-bottom:0">
+                  <button class="chip-f active" data-dragmode="instant">Tembakan ke-1 Langsung Drag Head</button>
+                  <button class="chip-f" data-dragmode="second_shot">Tembakan ke-1 Badan &rarr; ke-2 / Tekan Drag</button>
+                </div>
+              </div>
+              <div class="field"><label>SHORTCUT ON / OFF KUSTOM <b id="dragHkLabel">F8</b></label>
+                <div class="row-btns">
+                  <button class="btn sm" id="btnDragHotkey"><span data-icon="key"></span>Ubah Shortcut (Tekan Tombol...)</button>
+                  <span class="note" style="align-self:center">Tekan shortcut ini kapan saja untuk ON/OFF cepat.</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="field"><label>KEKUATAN DRAG VERTIKAL <b id="dragPxVal">6 px</b></label><input type="range" id="dragPx" min="1" max="25" value="6" /></div>
+              <div class="field"><label>INTERVAL HALUS <b id="dragIvVal">14 ms</b></label><input type="range" id="dragIv" min="5" max="40" value="14" /></div>
+              <label class="check"><input type="checkbox" id="dragOnlyEmu" checked /> Hanya aktif saat jendela Emulator fokus (aman di desktop)</label>
+              <button class="btn primary sm" id="btnDragSave"><span data-icon="check"></span>Simpan Konfigurasi Auto Drag</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:14px">
+          <div class="panel-h"><h4><span data-icon="shield"></span>SHOT STABILIZER &amp; HEADSHOT PRECISION (ANTI-RECOIL &amp; LOCK HEAD)</h4><span class="b" id="stabBadge">OFF</span></div>
+          <div class="grid2" style="margin-bottom:6px">
+            <div>
+              <div class="mod" style="margin-bottom:10px">
+                <div class="ic"><span data-icon="target"></span></div>
+                <div class="body">
+                  <div class="ttl">Aktifkan Shot Stabilizer &amp; Lock Head</div>
+                  <div class="desc">Menstabilkan getaran tangan, merapatkan sebaran tembakan, dan menahan batas tarikan atas agar peluru tidak tembus awan saat drag ke kepala.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="stabOn"><span></span></label>
+              </div>
+              <div class="field"><label>MODE PRESISI HEADSHOT</label>
+                <div class="chips" style="margin-bottom:0">
+                  <button class="chip-f active" data-stabmode="precision">One-Tap / Precision Head</button>
+                  <button class="chip-f" data-stabmode="spray">SMG / AR Spray Lock</button>
+                </div>
+              </div>
+              <div class="field"><label>SHORTCUT ON / OFF KUSTOM <b id="stabHkLabel">F9</b></label>
+                <div class="row-btns">
+                  <button class="btn sm" id="btnStabHotkey"><span data-icon="key"></span>Ubah Shortcut (Tekan Tombol...)</button>
+                  <span class="note" style="align-self:center">Tekan shortcut ini kapan saja untuk ON/OFF cepat.</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="field"><label>TINGKAT STABILISASI &amp; REDAM GETAR <b id="stabLvlVal">6 / 10</b></label><input type="range" id="stabLevel" min="1" max="10" value="6" /></div>
+              <div class="field"><label>BATAS ANTI-OVERDRAG (ANTI TEMBUS AWAN) <b id="stabCapVal">120 px</b></label><input type="range" id="stabCap" min="40" max="300" step="10" value="120" /></div>
+              <button class="btn primary sm" id="btnStabSave"><span data-icon="check"></span>Terapkan Shot Stabilizer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================== REGEDIT TWEAKS =============================== -->
+      <div class="page" id="page-regedit">
+        <div class="sec-h">
+          <div><h3>REGEDIT TWEAKS (CURSOR &amp; SETTING MOUSE FF EMULATOR)</h3><p>Kumpulan tweak preset legendaris yang terhubung ke Windows Mouse &amp; Cursor Registry. Tiap preset punya 1 tombol Run sendiri serta saran DPI Mouse &amp; X/Y di bawahnya.</p></div>
+          <div class="meta">
+            <button class="btn sm" id="btnRegRestore"><span data-icon="undo"></span>Pulihkan Regedit Baku</button>
+          </div>
+        </div>
+        <div class="mods" id="regMods"></div>
+      </div>
+
+      <!-- =============================== PENGATURAN =============================== -->
+      <div class="page" id="page-settings">
+        <div class="sec-h">
+          <div><h3>PENGATURAN SISTEM &amp; PERILAKU APLIKASI</h3><p>Atur auto-start di latar belakang saat Windows dinyalakan ulang serta perilaku System Booster &amp; Emulator ketika Optimizer ditutup.</p></div>
+          <div class="meta">
+            <button class="btn sm" id="btnSetRestore"><span data-icon="undo"></span>Pulihkan Baku (1x Klik)</button>
+          </div>
+        </div>
+        <div class="mods">
+          <div class="mod">
+            <div class="ic"><span data-icon="bolt"></span></div>
+            <div class="body">
+              <div class="ttl">Auto-Start Latar Belakang Saat Restart / Nyalakan PC <span class="b cat">STARTUP</span></div>
+              <div class="desc">Menjalankan daemon optimizer otomatis di latar belakang saat PC atau laptop dinyalakan ulang (berfungsi untuk semua pengguna tanpa butuh hak Admin).</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="setAutostart"><span></span></label>
+          </div>
+          <div class="mod">
+            <div class="ic"><span data-icon="clock"></span></div>
+            <div class="body">
+              <div class="ttl">Hentikan System Booster Saat Optimizer Ditutup <span class="b on">DIREKOMENDASIKAN</span></div>
+              <div class="desc">Saat Optimizer ditutup, System Booster (Timer Resolution 0.5 ms &amp; hook UncapEngine) ikut berhenti — <b>Emulator tetap berjalan dan TIDAK di-kill</b>.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="setUnhookClose" checked><span></span></label>
+          </div>
+          <div class="mod">
+            <div class="ic"><span data-icon="gamepad"></span></div>
+            <div class="body">
+              <div class="ttl">Ikut Tutup / Kill Emulator Saat Optimizer Ditutup <span class="b adm">OPSIONAL</span></div>
+              <div class="desc">Jika <b>OFF</b> (default), emulator jangan pernah ikut mati/ter-kill saat Optimizer ditutup. Aktifkan hanya jika Anda ingin menutup emulator sekaligus saat menutup Optimizer.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="setKillEmu"><span></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================== LOGS =============================== -->
+      <div class="page" id="page-logs">
+        <div class="sec-h"><div><h3>LOG AKTIVITAS</h3><p>Seluruh eksekusi modul, backup, restore, dan peringatan hak akses tercatat di sini dan di logs/ihsannx1.log.</p></div>
+          <div class="meta">
+            <select id="logFilter"><option value="all">Semua Level</option><option value="ok">Sukses</option><option value="warn">Peringatan</option><option value="error">Error</option><option value="info">Info</option></select>
+            <button class="btn sm" id="btnExport2"><span data-icon="download"></span>Ekspor Laporan</button>
+            <button class="btn sm" data-folder="logs"><span data-icon="folder"></span>Buka Folder Log</button>
+          </div></div>
+        <div class="logs" id="allLogs"></div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<div id="toasts"></div>
+<div id="modal"><div class="modal-box"><h4 id="modalTitle">Konfirmasi</h4><p id="modalText"></p>
+  <div class="row-btns"><button class="btn" id="modalNo">Batal</button><button class="btn primary" id="modalYes">Lanjutkan</button></div></div></div>
+
+<script>
+'use strict';
+/* ============================== UTIL ============================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = (v === null || v === undefined || v === '') ? '--' : v; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ICONS = {
+  shield:'<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/>',
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  mouse:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>',
+  gamepad:'<path d="M6 8h12a4 4 0 014 4v1a4 4 0 01-7 2.6L14 15h-4l-1 .6A4 4 0 012 13v-1a4 4 0 014-4z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="12" r=".8"/><circle cx="18" cy="13.5" r=".8"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
+  save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+  cpu:'<rect x="6" y="6" width="12" height="12" rx="1"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  ram:'<rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 10v4M10 10v4M14 10v4M18 10v4M5 17v3M19 17v3"/>',
+  monitor:'<rect x="2" y="4" width="20" height="13" rx="1"/><path d="M8 21h8M12 17v4"/>',
+  wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1"/>',
+  refresh:'<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  check:'<path d="M4 12l5 5L20 6"/>',
+  play:'<path d="M7 4l13 8-13 8z"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+  folder:'<path d="M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>',
+  gpu:'<rect x="2" y="7" width="17" height="10" rx="1"/><circle cx="10" cy="12" r="3"/><path d="M19 10h3M19 14h3M5 17v3"/>',
+  net:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ICONS.bolt}</svg>`;
+function hydrateIcons(root = document) { root.querySelectorAll('[data-icon]').forEach(el => { if (!el.dataset.done) { el.innerHTML = icon(el.dataset.icon); el.dataset.done = 1; } }); }
+const MOD_ICON = { gpu_profile:'gpu', gpu_hags:'cpu', gpu_pref_emulator:'monitor', mouse_raw:'mouse', aim_curve:'target', keyboard_response:'key', reg_input_queue:'cpu',
+  emu_priority:'bolt', emu_highfps:'gamepad', emu_uncap:'bolt', emu_mem_trim:'ram', emu_cache:'trash', power_perf:'bolt', timer_res:'clock', reg_priority_sep:'cpu', reg_games_sched:'gpu', net_throttle:'net', net_nagle:'wifi', autostart_bg:'bolt', temp_clean:'trash' };
+const CAT_LABEL = { all:'Semua', gpu:'GPU & Display', input:'Input & DPI', emulator:'Emulator', netos:'Jaringan & OS' };
+const QUICK = ['gpu_profile', 'mouse_raw', 'aim_curve', 'emu_priority', 'emu_uncap', 'power_perf'];
+const PAGE_TITLE = { home:'Konsol Utama', features:'Fitur & Filter Sistem', aim:'Aim Settings', regedit:'Regedit Tweaks', input:'Pengaturan Input & DPI', emulator:'Profil Emulator', settings:'Pengaturan', logs:'Log Aktivitas' };
+
+/* ============================== BRIDGE ============================== */
+const S = { api:null, online:false, stats:null, modules:[], filter:'all', regFilter:'all', regItems:[], page:'home', busy:false, ping:[], cal:null, entered:false, togglesBusy:new Set() };
+function waitForApi(timeoutMs = 9000) {
+  return new Promise(resolve => {
+    const ok = () => window.pywebview && window.pywebview.api && typeof window.pywebview.api.get_system_stats === 'function';
+    if (ok()) return resolve(window.pywebview.api);
+    const t0 = Date.now();
+    const done = () => { if (ok()) { clearInterval(iv); resolve(window.pywebview.api); } };
+    window.addEventListener('pywebviewready', done);
+    const iv = setInterval(() => { done(); if (Date.now() - t0 > timeoutMs) { clearInterval(iv); resolve(null); } }, 150);
+  });
+}
+async function call(name, ...args) {
+  try {
+    if (!S.api || typeof S.api[name] !== 'function') throw new Error('backend offline');
+    const r = await S.api[name](...args);
+    return r ?? { status:'error', message:'Respons kosong dari backend' };
+  } catch (e) { return { status:'error', message:String((e && e.message) || e) }; }
+}
+
+/* ============================== TOAST & MODAL ============================== */
+function toast(res, title) {
+  const st = (res && res.status) || 'error';
+  const cls = st === 'ok' ? 'ok' : (st === 'error' ? 'error' : 'warn');
+  const label = { ok:'BERHASIL', partial:'SEBAGIAN', admin_required:'BUTUH ADMIN', unsupported:'TIDAK DIDUKUNG', error:'GAGAL' }[st] || st.toUpperCase();
+  const el = document.createElement('div');
+  el.className = `toast ${cls}`;
+  el.innerHTML = `<b>${esc(title ? title + ' // ' : '')}${esc(label)}</b>${esc((res && res.message) || '')}`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .4s'; el.style.opacity = 0; setTimeout(() => el.remove(), 450); }, st === 'ok' ? 4200 : 7000);
+}
+function confirmBox(title, text) {
+  return new Promise(resolve => {
+    setText('#modalTitle', title); setText('#modalText', text);
+    $('#modal').classList.add('show');
+    const end = v => { $('#modal').classList.remove('show'); $('#modalYes').onclick = $('#modalNo').onclick = null; resolve(v); };
+    $('#modalYes').onclick = () => end(true); $('#modalNo').onclick = () => end(false);
+  });
+}
+
+/* ============================== 1. SYSTEM LOAD ============================== */
+const boot = { target:0, shown:0, accel:false, complete:false, stepDur:[], wavePoll:null };
+const video = $('#introVideo');
+function initVideo() {
+  const src = $('#introSource');
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  const tryPlay = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+  const fail = () => { video.style.display = 'none'; spLog('[WARN] assets/intro.mp4 tidak ditemukan / codec tidak didukung - fallback radar grid', 'w'); };
+  src.addEventListener('error', fail);
+  video.addEventListener('error', fail);
+  video.addEventListener('canplay', tryPlay);
+  video.load();
+  tryPlay();
+  document.addEventListener('visibilitychange', () => { if (S.entered || !video.isConnected) return; document.hidden ? video.pause() : tryPlay(); });
+}
+function releaseVideo() {
+  // Wajib: hentikan decoding & lepaskan buffer video agar tidak memakan CPU/RAM setelah masuk Lobby.
+  try { video.pause(); video.removeAttribute('autoplay'); video.querySelectorAll('source').forEach(s => s.remove()); video.removeAttribute('src'); video.load(); } catch (e) {}
+  setTimeout(() => { try { video.remove(); } catch (e) {} }, 50);
+}
+function spLog(line, cls) {
+  const box = $('#spLog'); const d = document.createElement('div');
+  d.textContent = '> ' + line;
+  if (cls) d.className = cls; else if (/^\[WARN|^\[INFO/.test(line)) d.className = line.startsWith('[WARN') ? 'w' : ''; 
+  if (/^\[ERR/.test(line)) d.className = 'e';
+  if (/^\[READY/.test(line)) d.className = 'r';
+  box.appendChild(d);
+  while (box.children.length > 8) box.firstChild.remove();
+}
+function buildWave(n) {
+  const w = $('#spWave'); w.innerHTML = '';
+  for (let i = 0; i < n; i++) { const b = document.createElement('i'); b.style.height = '8%'; w.appendChild(b); }
+}
+function updateWave(st) {
+  const bars = $('#spWave').children; if (!bars.length) return;
+  const per = (st && st.cpu_per_core && st.cpu_per_core.length) ? st.cpu_per_core : null;
+  for (let i = 0; i < bars.length; i++) {
+    const v = per ? per[Math.floor(i * per.length / bars.length)] : 0;
+    bars[i].style.height = Math.max(6, Math.min(100, v)) + '%';
+  }
+  if (st && st.status === 'ok') {
+    setText('#spCpuLoad', st.cpu_percent.toFixed(1) + '%');
+    setText('#spRamLoad', `${st.ram_used_gb} / ${st.ram_total_gb} GB (${st.ram_percent}%)`);
+    if (st.timer_ms) setText('#spTimer', st.timer_ms.toFixed(3) + ' ms');
+  }
+}
+function progressLoop() {
+  const diff = boot.target - boot.shown;
+  const step = diff > 0 ? Math.min(Math.max(diff * 0.045, 0.25), 0.55) : 0;
+  boot.shown = boot.accel ? boot.target : boot.shown + step;
+  if (boot.shown > boot.target) boot.shown = boot.target;
+  const p = Math.min(100, Math.max(0, Math.round(boot.shown)));
+  $('#spFill').style.width = boot.shown.toFixed(2) + '%';
+  setText('#spPct', p + '%');
+  setText('#spIntegrity', p + '% ARMED');
+  if (boot.complete && p >= 100 && !boot.finalized) finalizeBoot();
+  if (!S.entered) requestAnimationFrame(progressLoop);
+}
+function updateEta(stepIndex, total) {
+  if (!boot.stepDur.length) return;
+  const avg = boot.stepDur.reduce((a, b) => a + b, 0) / boot.stepDur.length;
+  setText('#spEta', ((total - stepIndex) * avg / 1000).toFixed(1) + 's');
+}
+async function runBoot() {
+  boot.shown = 0; boot.target = 0;
+  setText('#spPct', '0%'); setText('#spIntegrity', '0% ARMED'); $('#spFill').style.width = '0%';
+  requestAnimationFrame(progressLoop);
+  await sleep(320);
+  spLog('[OK] UI kernel dimuat - menghubungkan ke backend Python...');
+  boot.target = 8;
+  S.api = await waitForApi();
+  S.online = !!S.api;
+  if (!S.online) {
+    $('#offline').classList.add('show');
+    spLog('[ERR] Backend pywebview tidak terhubung - jalankan: python backend.py');
+  } else {
+    const info = await call('get_app_info');
+    if (info.status === 'ok') {
+      setText('#spVer', 'v' + info.version); setText('#heroVer', 'VERSI ENGINE: v' + info.version + ' // PYTHON ' + info.python);
+      setText('#spAccess', info.is_admin ? 'AKSES: ADMINISTRATOR' : 'AKSES: STANDAR');
+      if (!info.video_exists) spLog('[WARN] assets/intro.mp4 tidak ada - background radar aktif', 'w');
+    }
+    boot.wavePoll = setInterval(async () => { if (S.entered) return; const st = await call('get_system_stats'); updateWave(st); }, 800);
+  }
+  const steps = [
+    { id:'cpu', label:'MEMINDAI PROSESOR', sub:'ENUMERATING CPU TOPOLOGY', to:20 },
+    { id:'ram', label:'MEMETAKAN MEMORI FISIK', sub:'ALLOCATING TELEMETRY BUFFER', to:34 },
+    { id:'gpu', label:'DETEKSI GPU VIA WMI / CIM', sub:'QUERYING WIN32_VIDEOCONTROLLER', to:60 },
+    { id:'display', label:'KALIBRASI RESOLUSI (DPI-AWARE)', sub:'READING DISPLAY MODE', to:74 },
+    { id:'emulator', label:'MENCARI EMULATOR (HD-PLAYER)', sub:'SCANNING PROCESS TABLE', to:86 },
+    { id:'backup', label:'VERIFIKASI INTEGRITAS & RESTORE POINT', sub:'VALIDATING restore_point.json', to:100 }
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i];
+    setText('#spStatus', s.label + '...'); setText('#spSub2', s.sub);
+    const t0 = performance.now();
+    const r = S.online ? await call('scan_step', s.id) : { status:'error', lines:[`[ERR] ${s.id}: backend offline`] };
+    boot.stepDur.push(Math.max(250, performance.now() - t0));
+    (r.lines || []).forEach(l => spLog(l));
+    applyBootData(s.id, r);
+    boot.target = s.to;
+    updateEta(i + 1, steps.length);
+    if (!boot.accel) await sleep(260);
+  }
+  boot.complete = true; setText('#spEta', '0.0s');
+}
+function applyBootData(id, r) {
+  const d = r && r.data; if (!d) return;
+  if (id === 'cpu') { setText('#spCpu', d.name); setText('#spThreads', `0-${d.threads - 1} (${d.threads})`); setText('#spCores', `${d.threads} CORE`); buildWave(Math.min(16, Math.max(8, d.threads))); }
+  if (id === 'ram') setText('#spRam', d.total_gb + ' GB');
+  if (id === 'gpu') { setText('#spGpu', d.name); setText('#spVendor', `${d.vendor} / ${d.discrete ? 'DISKRIT' : 'TERINTEGRASI'}${d.hybrid ? ' / HYBRID' : ''}`); setText('#spSrc', (d.source || 'FALLBACK').toUpperCase()); }
+  if (id === 'display') { setText('#spRes', `${d.width} x ${d.height}`); setText('#spScale', `${d.scale_percent}% / ${d.refresh} Hz`); }
+  if (id === 'backup') {
+    setText('#spIntegrityText', d.exists
+      ? `Restore point aktif (${d.registry_items || 0} nilai registry${d.emulator_configs ? ', ' + d.emulator_configs + ' config emulator' : ''}). Semua tweak dapat dipulihkan 100% via "Pulihkan Pengaturan Baku".`
+      : 'Restore point belum tersedia - akan dibuat otomatis sebelum tweak pertama. Tweak diblokir jika backup gagal.');
+  }
+}
+function finalizeBoot() {
+  boot.finalized = true;
+  $('#spDaemonDot').className = 'dot'; setText('#spDaemon', S.online ? 'SYNCHRONIZED // READY' : 'OFFLINE'); $('#spDaemon').className = S.online ? 'ok' : '';
+  $('#spStatusDot').className = S.online ? 'dot' : 'dot err';
+  setText('#spStatus', 'INITIALIZATION COMPLETE - ENTERING IHSANNX1 CONSOLE...');
+  setText('#spSub1', 'HARDWARE AFFINITY SYNCED'); setText('#spSub2', 'HANDOVER TO DASHBOARD');
+  const b = $('#btnLaunch'); b.disabled = false; b.textContent = 'LAUNCH CONSOLE [COMPLETED]';
+  setTimeout(enterLobby, boot.accel ? 250 : 1600);
+}
+function enterLobby() {
+  if (S.entered) return;
+  S.entered = true;
+  clearInterval(boot.wavePoll);
+  $('#splash').classList.add('hidden');
+  setTimeout(releaseVideo, 750);
+  startApp();
+}
+
+/* ============================== 2. LOBBY ============================== */
+function fmtUptime(s) { if (!s) return '--'; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (d ? d + 'h ' : '') + `${h}j ${m}m`; }
+function renderStats(st) {
+  if (!st || st.status !== 'ok') { $('#opDot').className = 'dot err'; setText('#opText', S.online ? 'GANGGUAN' : 'OFFLINE'); return; }
+  S.stats = st;
+  $('#opDot').className = 'dot'; setText('#opText', 'OPERASIONAL');
+  const hw = st.hardware || {}, cpu = hw.cpu || {}, gpu = hw.gpu || {}, disp = hw.display || {}, emu = st.emulator || {};
+  // CPU
+  setText('#mCpu', st.cpu_percent.toFixed(1) + '%');
+  $('#mCpuBar').style.width = st.cpu_percent + '%';
+  setText('#mCpuState', st.cpu_percent < 60 ? 'Optimal' : st.cpu_percent < 85 ? 'Sibuk' : 'Kritis');
+  setText('#mCpuTag', `${cpu.cores || '-'}C/${cpu.threads || '-'}T`);
+  setText('#mCpuFreq', st.cpu_freq_mhz ? (st.cpu_freq_mhz / 1000).toFixed(2) + ' GHz' : '--');
+  setText('#mCpuName', cpu.name);
+  // RAM
+  setText('#mRam', st.ram_used_gb + ' GB'); setText('#mRamTotal', '/ ' + st.ram_total_gb + ' GB');
+  $('#mRamBar').style.width = st.ram_percent + '%'; setText('#mRamTag', st.ram_percent + '%');
+  setText('#mRamFree', st.ram_available_gb + ' GB');
+  setText('#mRamEmu', emu.running ? `${emu.mem_mb} MB (${emu.name})` : 'Tidak berjalan');
+  // GPU / display
+  if (disp.width) { setText('#mRes', `${disp.width}x${disp.height}`); setText('#mHz', disp.refresh + ' Hz'); setText('#mScale', `${disp.scale_percent}% / ${disp.rec_emu_dpi} DPI`); }
+  if (gpu.name) { setText('#mGpu', gpu.name); setText('#mGpuTag', gpu.vendor); setText('#mGpuMode', `${gpu.discrete ? 'Diskrit' : 'Terintegrasi'}${gpu.hybrid ? ' + Hybrid' : ''} (${gpu.source})`); }
+  // Ping
+  S.ping.push(st.ping_ms == null ? 0 : st.ping_ms); if (S.ping.length > 24) S.ping.shift();
+  if (st.ping_ms == null) { setText('#mPing', 'OFFLINE'); setText('#mPingState', 'Tidak ada koneksi'); }
+  else { setText('#mPing', st.ping_ms.toFixed(1) + ' ms'); setText('#mPingState', st.ping_ms < 40 ? 'Sangat baik' : st.ping_ms < 90 ? 'Baik' : 'Tinggi'); }
+  const maxP = Math.max(20, ...S.ping);
+  $('#mSpark').innerHTML = S.ping.map(v => `<i style="height:${Math.max(6, v / maxP * 100)}%"></i>`).join('');
+  setText('#mPingHost', st.ping_host || '--');
+  setText('#mTimer', st.timer_ms ? `${st.timer_ms.toFixed(3)} ms${st.timer_held ? ' (dikunci)' : ''}` : '--');
+  // sidebar & topbar
+  setText('#sfBackup', st.has_backup ? 'BACKUP SIAP' : 'BELUM ADA'); $('#sfBackup').className = st.has_backup ? 'ok' : 'warn';
+  setText('#sfPing', st.ping_ms == null ? 'OFFLINE' : st.ping_ms.toFixed(1) + ' ms');
+  setText('#sfAdmin', st.is_admin ? 'ADMIN' : 'STANDAR'); $('#sfAdmin').className = st.is_admin ? 'ok' : 'warn';
+  setText('#sfUptime', fmtUptime(st.uptime_s));
+  $('#btnAdmin').style.display = st.is_admin ? 'none' : 'block';
+  setText('#topAdmin', st.is_admin ? 'ADMINISTRATOR' : 'MODE STANDAR');
+  setText('#topEmu', emu.running ? `Emulator: ${emu.name} (PID: ${emu.pid})` : `Emulator: ${emu.name || 'Siaga'}`);
+  // panel emulator
+  setText('#kvEmu', emu.running ? `${emu.name} (PID: ${emu.pid}${emu.pids && emu.pids.length > 1 ? ', ' + emu.pids.length + ' instance' : ''})` : (emu.installed && emu.installed.length ? `${emu.installed[0].family} - siaga` : 'Tidak terdeteksi'));
+  setText('#kvPrio', emu.running ? emu.priority_name : '-');
+  setText('#kvEmuLoad', emu.running ? `CPU ${emu.cpu_percent}% / RAM ${emu.mem_mb} MB` : '-');
+  setText('#kvGpu', gpu.name ? `${gpu.name} (${gpu.vendor})` : '--');
+  setText('#kvRec', disp.width ? `${disp.rec_emu_dpi} DPI @ ${disp.rec_emu_resolution}, ${disp.rec_max_fps} FPS` : '--');
+  const eb = $('#emuBadge'); eb.textContent = emu.running ? 'TERIKAT (ATTACHED)' : 'SIAGA'; eb.className = emu.running ? 'b on' : 'b';
+  renderLogs(st.logs || [], '#homeLogs', 8);
+  setText('#logCount', (st.logs || []).length + ' PERISTIWA');
+}
+function renderLogs(logs, sel, limit, filter = 'all') {
+  const list = logs.filter(l => filter === 'all' || l.level === filter).slice(0, limit);
+  const box = $(sel);
+  if (!list.length) { box.innerHTML = '<div class="empty">Belum ada peristiwa tercatat.</div>'; return; }
+  box.innerHTML = list.map(l => `<div class="log ${esc(l.level)}"><div class="lh">[${esc(l.time)}] ${esc(l.category)} <em>${esc((l.level || '').toUpperCase())}</em></div><div class="lm">${esc(l.message)}</div></div>`).join('');
+}
+async function pollStats() {
+  while (true) {
+    const st = await call('get_system_stats');
+    renderStats(st);
+    await sleep(1000);
+  }
+}
+
+/* ============================== 3. MODULES ============================== */
+function moduleCard(m) {
+  const busy = S.togglesBusy.has(m.id);
+  const lockOn = (!m.supported && !m.active) || m.needs_admin;
+  const badges = [
+    m.type === 'toggle' ? `<span class="b ${m.active ? 'on' : ''}">[ ${m.active ? 'AKTIF' : 'NONAKTIF'} ]</span>` : '<span class="b">AKSI</span>',
+    `<span class="b cat">${esc(CAT_LABEL[m.category] || m.category)}</span>`,
+    m.admin ? '<span class="b adm">ADMIN</span>' : '', m.restart ? '<span class="b rst">RESTART</span>' : ''
+  ].join('');
+  let reason = '';
+  if (m.needs_admin) reason = 'Butuh hak Administrator - klik "Jalankan sebagai Admin" di sidebar.';
+  else if (m.reason) reason = (m.supported ? 'Info: ' : 'Tidak didukung: ') + m.reason;
+  const ctrl = m.type === 'action'
+    ? `<button class="btn sm" data-act="${esc(m.id)}" ${(!m.supported || busy) ? 'disabled' : ''}>${busy ? 'PROSES...' : 'JALANKAN'}</button>`
+    : `<label class="switch ${busy ? 'busy' : ''}"><input type="checkbox" data-mod="${esc(m.id)}" ${m.active ? 'checked' : ''} ${(lockOn || busy) ? 'disabled' : ''}><span></span></label>`;
+  return `<div class="mod ${m.active ? 'on' : ''} ${(!m.supported && !m.active) ? 'unsup' : ''}">
+    <div class="ic">${icon(MOD_ICON[m.id])}</div>
+    <div class="body"><div class="ttl">${esc(m.title)} ${badges}</div><div class="desc">${esc(m.desc)}</div>${reason ? `<div class="reason">${esc(reason)}</div>` : ''}</div>
+    ${ctrl}</div>`;
+}
+function renderModules() {
+  const mods = S.modules;
+  const toggles = mods.filter(m => m.type === 'toggle');
+  const active = toggles.filter(m => m.active).length;
+  $('#quickMods').innerHTML = QUICK.map(id => mods.find(m => m.id === id)).filter(Boolean).map(moduleCard).join('');
+  const shown = mods.filter(m => S.filter === 'all' || m.category === S.filter);
+  $('#featMods').innerHTML = shown.length ? shown.map(moduleCard).join('') : '<div class="empty">Tidak ada modul pada kategori ini.</div>';
+  const counts = { all:mods.length }; mods.forEach(m => counts[m.category] = (counts[m.category] || 0) + 1);
+  $('#chips').innerHTML = Object.keys(CAT_LABEL).map(k => `<button class="chip-f ${S.filter === k ? 'active' : ''}" data-filter="${k}">${esc(CAT_LABEL[k])}<em>${counts[k] || 0}</em></button>`).join('');
+  setText('#quickCount', `${active} DARI ${toggles.length} MODUL AKTIF`);
+  setText('#featCount', `${active} / ${toggles.length} AKTIF`);
+  setText('#navActive', String(active));
+  setText('#topMods', `Modul aktif: ${active}/${toggles.length}`);
+  setText('#heroBadge', `STATUS: ${active ? 'BEROPERASI' : 'SIAGA'} // ${active} MODUL AKTIF`);
+  $('#heroDot').className = active ? 'dot' : 'dot warn';
+}
+async function refreshModules() {
+  const r = await call('get_modules');
+  if (r.status !== 'ok') return;
+  S.modules = r.modules;
+  setText('#quickProfile', 'PROFIL: ' + (r.gpu_profile || '-'));
+  setText('#kvProfile', r.gpu_profile || '-');
+  setText('#featAdmin', r.is_admin ? 'AKSES: ADMINISTRATOR' : 'AKSES: STANDAR (HKLM TERKUNCI)');
+  const byId = Object.fromEntries(S.modules.map(m => [m.id, m]));
+  const aimOn = ['mouse_raw', 'aim_curve', 'keyboard_response'].every(id => byId[id] && byId[id].active);
+  setText('#navAim', aimOn ? 'ACTIVE' : 'OFF');
+  const rg = await call('get_regedit_status');
+  if (rg.status === 'ok') {
+    setText('#navReg', rg.active_count > 0 ? `${rg.active_count} AKTIF` : 'READY');
+    if (S.page === 'regedit') renderRegeditItems(rg.items);
+  }
+  renderModules();
+}
+function regeditCard(tw) {
+  const on = !!tw.active;
+  return `
+    <div class="mod ${on ? 'on' : ''}" style="display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:10px;height:100%">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+        <div class="m-main" style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1">
+          <div class="m-ico">${icon('target')}</div>
+          <div style="min-width:0;flex:1">
+            <div class="m-top" style="flex-wrap:wrap;gap:5px;align-items:center">
+              <span class="m-name" style="font-size:12.5px;font-weight:700;line-height:1.3;letter-spacing:.01em">${esc(tw.title)}</span>
+              <span class="b" style="font-size:9.5px">${esc(tw.badge)}</span>
+              <span class="b ${on ? 'on' : ''}" style="font-size:9.5px">${on ? '[ AKTIF ]' : '[ SIAP ]'}</span>
+            </div>
+            <div class="m-desc" style="margin-top:4px;font-size:11.2px;line-height:1.45;color:var(--muted);font-family:var(--sans)">${esc(tw.desc)}</div>
+          </div>
+        </div>
+        <button class="btn sm ${on ? '' : 'primary'}" data-reg-run="${esc(tw.id)}" style="flex-shrink:0;white-space:nowrap;font-size:10.5px;padding:6px 10px">
+          ${icon('bolt')}<span>${on ? 'AKTIF' : 'RUN TWEAK'}</span>
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:auto">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid var(--border)">
+          <div><div style="font-size:9.5px;letter-spacing:.06em;color:var(--t3);text-transform:uppercase">Saran DPI</div><div style="font-size:11.5px;font-weight:700;font-family:var(--mono);color:var(--t1);margin-top:2px">${esc(tw.saran_dpi)}</div></div>
+          <div><div style="font-size:9.5px;letter-spacing:.06em;color:var(--t3);text-transform:uppercase">Saran X</div><div style="font-size:11.5px;font-weight:700;font-family:var(--mono);color:var(--t1);margin-top:2px">${esc(tw.saran_x)}</div></div>
+          <div><div style="font-size:9.5px;letter-spacing:.06em;color:var(--t3);text-transform:uppercase">Saran Y</div><div style="font-size:11.5px;font-weight:700;font-family:var(--mono);color:var(--t1);margin-top:2px">${esc(tw.saran_y)}</div></div>
+        </div>
+        <div style="font-size:10.5px;color:var(--dim);padding-left:2px;line-height:1.35">${esc(tw.saran_catatan)}</div>
+      </div>
+    </div>`;
+}
+function renderRegeditItems(items) {
+  if (items) S.regItems = items;
+  const el = $('#regMods');
+  if (!el) return;
+  const list = S.regItems || [];
+  el.innerHTML = list.map(regeditCard).join('');
+  el.querySelectorAll('[data-reg-run]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.regRun;
+      btn.disabled = true;
+      const r = await call('run_regedit_tweaks', id);
+      toast(r, 'Regedit Mouse & Cursor');
+      await loadRegedit();
+      await refreshModules();
+      btn.disabled = false;
+    };
+  });
+}
+async function loadAim() {
+  const r = await call('get_aim_status');
+  if (r.status !== 'ok') return;
+  const b = $('#aimBadge'); b.textContent = r.active ? 'ACTIVE' : 'OFF'; b.className = r.active ? 'b on' : 'b';
+  setText('#aimEmuRes', r.emu_resolution); setText('#aimEmuDpi', r.emu_dpi + ' DPI');
+  setText('#aimRecDpi', r.advisor ? r.advisor.range : '--');
+  setText('#aimNote', r.advisor ? r.advisor.note : '--');
+  setText('#aimRaw', r.mouse_raw ? 'AKTIF (1:1)' : 'NONAKTIF');
+  setText('#aimCurve', r.aim_curve ? 'AKTIF (LINEAR)' : 'BAKU WINDOWS');
+  setText('#aimKb', r.keyboard_response ? 'AKTIF (DELAY 0)' : 'BAKU WINDOWS');
+  setText('#aimSens', r.mouse && r.mouse.speed ? `${r.mouse.speed} / 20` : '--');
+  const d = await call('get_drag_status');
+  if (d.status === 'ok') {
+    const db = $('#dragBadge'); db.textContent = d.enabled ? 'ACTIVE' : 'OFF'; db.className = d.enabled ? 'b on' : 'b';
+    $('#dragOn').checked = !!d.enabled;
+    S.dragHkVk = d.hotkey_vk || 0x77; S.dragHkName = d.hotkey_name || 'F8';
+    setText('#dragHkLabel', S.dragHkName);
+    $('#dragPx').value = d.drag_px || 6; setText('#dragPxVal', (d.drag_px || 6) + ' px');
+    $('#dragIv').value = d.interval_ms || 14; setText('#dragIvVal', (d.interval_ms || 14) + ' ms');
+    $('#dragOnlyEmu').checked = d.only_emulator !== false;
+    S.dragMode = d.drag_mode || 'instant';
+    $$('[data-dragmode]').forEach(b => b.classList.toggle('active', b.dataset.dragmode === S.dragMode));
+  }
+  const sb = await call('get_stabilizer_status');
+  if (sb.status === 'ok') {
+    const sbBadge = $('#stabBadge'); sbBadge.textContent = sb.stabilize_enabled ? 'ACTIVE' : 'OFF'; sbBadge.className = sb.stabilize_enabled ? 'b on' : 'b';
+    $('#stabOn').checked = !!sb.stabilize_enabled;
+    $('#stabLevel').value = sb.stabilize_level || 6; setText('#stabLvlVal', (sb.stabilize_level || 6) + ' / 10');
+    $('#stabCap').value = sb.max_drag_cap || 120; setText('#stabCapVal', (sb.max_drag_cap || 120) + ' px');
+    S.stabHkVk = sb.stabilize_hotkey_vk || 0x78; S.stabHkName = sb.stabilize_hotkey_name || 'F9';
+    setText('#stabHkLabel', S.stabHkName);
+    S.stabMode = sb.head_lock_mode || 'precision';
+    $$('[data-stabmode]').forEach(b => b.classList.toggle('active', b.dataset.stabmode === S.stabMode));
+  }
+}
+async function loadRegedit() {
+  const r = await call('get_regedit_status');
+  if (r.status !== 'ok') return;
+  setText('#navReg', r.active_count > 0 ? `${r.active_count} AKTIF` : 'READY');
+  renderRegeditItems(r.items);
+}
+async function loadSettings() {
+  const s = await call('get_settings');
+  if (s.status !== 'ok') return;
+  $('#setAutostart').checked = !!s.autostart_bg;
+  $('#setUnhookClose').checked = !!s.unhook_on_close;
+  $('#setKillEmu').checked = !!s.kill_emu_on_close;
+}
+async function onToggle(input) {
+  const id = input.dataset.mod, want = input.checked;
+  input.checked = !want; // tampilkan status nyata hingga backend mengonfirmasi
+  S.togglesBusy.add(id); renderModules();
+  const r = await call('toggle_module', id, want);
+  S.togglesBusy.delete(id);
+  const m = S.modules.find(x => x.id === id);
+  if (m && typeof r.enabled === 'boolean') m.active = r.enabled;
+  renderModules();
+  toast(r, m ? m.title : id);
+  refreshModules();
+}
+async function onAction(btn) {
+  const id = btn.dataset.act;
+  S.togglesBusy.add(id); renderModules();
+  const r = await call('run_action', id);
+  S.togglesBusy.delete(id); renderModules();
+  toast(r, (S.modules.find(x => x.id === id) || {}).title || id);
+  refreshModules();
+}
+
+/* ============================== KALIBRASI ============================== */
+async function loadCalibration() {
+  const c = await call('get_calibration');
+  if (c.status !== 'ok') { toast(c, 'Kalibrasi'); return; }
+  S.cal = c;
+  const d = c.display, m = c.mouse, kb = c.keyboard;
+  // features compact panel
+  setText('#fcRes', `${d.width} x ${d.height}`); setText('#fcTier', d.tier); setText('#fcScale', `${d.scale_percent}% (${d.dpi} DPI)`);
+  const inst0 = c.instances && c.instances[0];
+  setText('#fcHz', d.refresh + ' Hz'); setText('#fcMethod', d.method);
+  setText('#fcDpi', (inst0 && inst0.dpi && inst0.dpi !== '-' ? inst0.dpi : d.rec_emu_dpi) + ' DPI');
+  setText('#fcEmuRes', inst0 && inst0.resolution && !inst0.resolution.includes('?') ? inst0.resolution : d.rec_emu_resolution);
+  setText('#fcFps', d.rec_max_fps + ' FPS');
+  setText('#fcInst', c.instances.length ? c.instances.length + ' instance (' + inst0.family + ')' : 'Tidak terdeteksi');
+  setText('#fcSens', (m.speed ?? '--') + '/20'); setText('#fcAccel', m.accel == null ? '--' : (m.accel ? 'AKTIF (akselerasi)' : 'NONAKTIF (1:1)'));
+  // input page
+  setText('#inTier', d.tier); setText('#inRes', `${d.width} x ${d.height}`); setText('#inLog', `${d.logical_width} x ${d.logical_height}`);
+  setText('#inScale', `${d.scale_percent}% / ${d.dpi} DPI`); setText('#inHz', `${d.refresh} Hz / ${d.monitors} monitor`); setText('#inMethod', d.method);
+  setText('#inSpeed', (m.speed ?? '--') + ' / 20'); setText('#inMult', 'x' + c.multiplier);
+  setText('#inAccel', m.accel == null ? '--' : (m.accel ? 'AKTIF' : 'NONAKTIF (raw 1:1)'));
+  setText('#inThr', m.thresholds ? m.thresholds.join(' / ') : '--');
+  setText('#inKb', kb && kb.delay != null ? `${kb.delay} / ${kb.speed}` : '--');
+  setText('#calDpiRec', inst0 && inst0.dpi && inst0.dpi !== '-' ? 'EMULATOR: ' + inst0.dpi + ' DPI' : 'REK: ' + d.rec_emu_dpi);
+  if (!S.calTouched) {
+    if (m.speed) $('#calSens').value = m.speed;
+    const sel = $('#calDpi'); const cur = inst0 ? parseInt(inst0.dpi, 10) : d.rec_emu_dpi;
+    if (cur && !Array.from(sel.options).some(o => parseInt(o.value, 10) === cur)) {
+      const opt = document.createElement('option'); opt.value = String(cur); opt.textContent = `${cur} DPI (Emulator Anda)`; sel.appendChild(opt);
+    }
+    sel.value = String(cur || d.rec_emu_dpi);
+  }
+  const ce = $('#calEmuState'); ce.textContent = c.emulator_running ? 'EMULATOR AKTIF' : (c.instances.length ? 'TERINSTAL' : 'TIDAK ADA'); ce.className = c.emulator_running ? 'b on' : 'b';
+  $('#calInstances').innerHTML = c.instances.length
+    ? `<table class="tbl"><tr><th>EMULATOR</th><th>INSTANCE</th><th>DPI</th><th>RESOLUSI</th></tr>${c.instances.map(i => `<tr><td>${esc(i.family)}</td><td>${esc(i.instance)}</td><td>${esc(i.dpi)}</td><td>${esc(i.resolution)}</td></tr>`).join('')}</table>`
+    : '<div class="empty">bluestacks.conf tidak ditemukan. Profil DPI tetap bisa disimpan; mouse tetap dikalibrasi.</div>';
+  updateCalLabels();
+}
+function updateCalLabels() {
+  const s = parseInt($('#calSens').value, 10);
+  const mult = S.cal && S.cal.multipliers ? S.cal.multipliers[s] : null;
+  setText('#calSensVal', `${s} / 20${mult ? ' (x' + mult + ')' : ''}${s === 10 ? ' - 1:1 RAW' : ''}`);
+  const hw = parseInt($('#hwDpi').value, 10) || 0;
+  setText('#hwDpiVal', hw);
+  if (mult) { setText('#effDpi', Math.round(hw * mult) + ' eDPI'); setText('#effNote', `${hw} DPI x ${mult} (slider ${s}/20). ${s === 10 ? 'Tanpa pixel skipping.' : s > 10 ? 'Di atas 10 = interpolasi piksel (kurang presisi).' : ''}`); }
+}
+
+/* ============================== EMULATOR PAGE ============================== */
+async function loadEmulator() {
+  const r = await call('get_emulator_profile');
+  if (r.status !== 'ok') return;
+  const e = r.emulator;
+  const b = $('#epBadge'); b.textContent = e.running ? 'BERJALAN' : 'SIAGA'; b.className = e.running ? 'b on' : 'b';
+  setText('#epName', e.running ? e.name : (e.installed.length ? e.installed[0].family + ' (tidak berjalan)' : 'Tidak terdeteksi'));
+  setText('#epPid', e.running ? `${e.pid} (${e.pids.length} instance)` : '-');
+  setText('#epPrio', e.running ? e.priority_name : '-');
+  setText('#epLoad', e.running ? `${e.cpu_percent}% / ${e.mem_mb} MB` : '-');
+  setText('#epExe', e.exe || (e.installed[0] && e.installed[0].exe) || '-');
+  setText('#epAuto', 'Auto-boost HIGH: ' + (r.boost_desired ? 'AKTIF' : 'NONAKTIF'));
+  $('#btnEmuLaunch').disabled = e.running || !e.installed.length;
+  $('#btnEmuCache').disabled = e.running || !e.installed.length;
+  $('#epInstalls').innerHTML = e.installed.length
+    ? e.installed.map(i => `<div class="kv"><span>${esc(i.family)}</span><b>${esc(i.root)}</b></div>`).join('')
+    : '<div class="empty">BlueStacks / MSI App Player tidak terinstal di lokasi standar.</div>';
+  $('#epConfs').innerHTML = r.configs.length ? r.configs.map(c => `<div class="note" style="margin:6px 0">${esc(c.path)}</div>` + (c.error ? `<div class="empty">${esc(c.error)}</div>` :
+    `<table class="tbl"><tr><th>INSTANCE</th><th>DPI</th><th>RESOLUSI</th><th>MAX FPS</th><th>HIGH FPS</th><th>VSYNC</th><th>CPU</th><th>RAM</th><th>RENDERER</th></tr>${c.instances.map(i => `<tr><td>${esc(i.instance)}</td><td>${esc(i.dpi)}</td><td>${esc(i.resolution)}</td><td>${esc(i.max_fps)}</td><td>${esc(i.high_fps)}</td><td>${esc(i.vsync)}</td><td>${esc(i.cpus)}</td><td>${esc(i.ram)}</td><td>${esc(i.graphics)}</td></tr>`).join('')}</table>`)).join('')
+    : '<div class="empty">Tidak ada bluestacks.conf yang ditemukan.</div>';
+  loadUncap();
+}
+async function loadUncap() {
+  const u = await call('get_uncap_status');
+  if (u.status !== 'ok') return;
+  const t = u.telemetry || {};
+  const b = $('#ucBadge');
+  b.textContent = t.valid && (t.hooked || t.armed) ? 'UNCAP AKTIF' : (t.valid ? 'LOADED (STANDBY)' : 'STANDBY');
+  b.className = t.valid && (t.hooked || t.armed) ? 'b on' : 'b';
+  setText('#ucFps', t.valid ? t.fps + ' FPS' : '--');
+  setText('#ucMs', t.valid ? `${t.avg_ms} / ${t.p95_ms} ms` : '--');
+  setText('#ucFrames', t.valid ? `${t.frames} frames${t.uncapped ? ' (VSync OFF)' : ''}` : (u.running ? 'Belum di-inject' : 'Emulator siaga'));
+}
+
+/* ============================== NAV & ACTIONS ============================== */
+function go(page) {
+  if (!PAGE_TITLE[page]) return;
+  S.page = page;
+  $$('.nav').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  setText('#crumb', PAGE_TITLE[page]);
+  $('#scroll').scrollTop = 0;
+  if (page === 'features') { refreshModules(); loadCalibration(); }
+  if (page === 'aim') loadAim();
+  if (page === 'regedit') loadRegedit();
+  if (page === 'input') loadCalibration();
+  if (page === 'emulator') loadEmulator();
+  if (page === 'settings') loadSettings();
+  if (page === 'logs') loadAllLogs();
+}
+async function loadAllLogs() { const logs = await call('get_logs', 200); if (Array.isArray(logs)) renderLogs(logs, '#allLogs', 200, $('#logFilter').value); }
+async function guarded(btn, fn) {
+  if (S.busy) return; S.busy = true;
+  const btns = ['#btnOptimize', '#btnRestore', '#btnBackup'].map(s => $(s)); btns.forEach(b => b.disabled = true);
+  try { await fn(); } finally { S.busy = false; btns.forEach(b => b.disabled = false); refreshModules(); }
+}
+function bindUI() {
+  hydrateIcons();
+  $$('.nav').forEach(n => n.addEventListener('click', () => go(n.dataset.page)));
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-goto]'); if (g) go(g.dataset.goto);
+    const f = e.target.closest('[data-filter]'); if (f) { S.filter = f.dataset.filter; renderModules(); }
+    const a = e.target.closest('[data-act]'); if (a && !a.disabled) onAction(a);
+    const fo = e.target.closest('[data-folder]'); if (fo) call('open_folder', fo.dataset.folder).then(r => { if (r.status !== 'ok') toast(r, 'Folder'); });
+    const cu = e.target.closest('[data-url]'); if (cu) call('open_url', cu.dataset.url).then(r => { if (r.status !== 'ok') toast(r, 'TikTok'); });
+  });
+  document.addEventListener('change', e => { if (e.target.matches('input[data-mod]')) onToggle(e.target); });
+  $$('#regFilters .pill').forEach(p => p.onclick = () => {
+    $$('#regFilters .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active'); S.regFilter = p.dataset.regcat; renderRegeditItems();
+  });
+  $('#btnOptimize').onclick = () => guarded(null, async () => {
+    const r = await call('optimize_all'); toast(r, 'Optimasi Penuh');
+    if (r.skipped && r.skipped.length) toast({ status:'partial', message:'Dilewati: ' + r.skipped.join('; ') }, 'Info');
+  });
+  $('#btnCatAll').onclick = async () => {
+    const list = S.modules.filter(m => (S.filter === 'all' || m.category === S.filter) && m.supported && !m.needs_admin);
+    if (!list.length) { toast({ status:'warn', message:'Tidak ada modul yang dapat diaktifkan pada filter ini.' }, 'Filter'); return; }
+    let ok = 0;
+    for (const m of list) {
+      if (m.type === 'toggle' && m.active) { ok++; continue; }
+      const r = m.type === 'action' ? await call('run_action', m.id) : await call('toggle_module', m.id, true);
+      if (r.status === 'ok' || r.status === 'partial') ok++;
+    }
+    toast({ status:'ok', message:`${ok} dari ${list.length} modul pada filter "${CAT_LABEL[S.filter]}" diaktifkan.` }, 'Filter 1-Klik');
+    refreshModules();
+  };
+  $('#btnCatRestore').onclick = $('#btnCalRestore').onclick = $('#btnAimRestore').onclick = $('#btnRegRestore').onclick = $('#btnSetRestore').onclick = () => guarded(null, async () => {
+    const r = await call('restore_backup'); toast(r, 'Pulihkan Baku (1x Klik)');
+    loadAim(); loadRegedit(); loadCalibration(); loadSettings();
+  });
+  $('#setAutostart').onchange = async e => { const r = await call('update_setting', 'autostart_bg', e.target.checked); toast(r, 'Auto-Start'); loadSettings(); refreshModules(); };
+  $('#setUnhookClose').onchange = async e => { const r = await call('update_setting', 'unhook_on_close', e.target.checked); toast(r, 'Pengaturan Tutup'); loadSettings(); };
+  $('#setKillEmu').onchange = async e => { const r = await call('update_setting', 'kill_emu_on_close', e.target.checked); toast(r, 'Pengaturan Emulator'); loadSettings(); };
+  $('#btnAimRun').onclick = async () => {
+    const r = await call('apply_aim_preset'); toast(r, 'Aim Settings');
+    loadAim(); refreshModules();
+  };
+  const saveDrag = async () => {
+    const r = await call('set_drag_config', $('#dragOn').checked, S.dragHkVk || 0x77, S.dragHkName || 'F8',
+      parseInt($('#dragPx').value, 10), parseInt($('#dragIv').value, 10), $('#dragOnlyEmu').checked, S.dragMode || 'instant');
+    toast(r, 'Auto Drag to Head'); loadAim();
+  };
+  $$('[data-dragmode]').forEach(b => b.onclick = () => {
+    S.dragMode = b.dataset.dragmode;
+    $$('[data-dragmode]').forEach(x => x.classList.toggle('active', x.dataset.dragmode === S.dragMode));
+    saveDrag();
+  });
+  $('#dragOn').onchange = saveDrag;
+  $('#btnDragSave').onclick = saveDrag;
+  $('#dragPx').oninput = () => setText('#dragPxVal', $('#dragPx').value + ' px');
+  $('#dragIv').oninput = () => setText('#dragIvVal', $('#dragIv').value + ' ms');
+  const bindHotkeyCapture = (btn, labelSel, fallbackVk, onPicked) => {
+    btn.onclick = () => {
+      btn.textContent = 'TEKAN TOMBOL KEYBOARD / MOUSE SEKARANG...';
+      const cleanup = () => {
+        document.removeEventListener('keydown', onKey, true);
+        document.removeEventListener('mousedown', onMouse, true);
+        btn.innerHTML = icon('key') + 'Ubah Shortcut (Tekan Tombol...)';
+      };
+      const onKey = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        cleanup();
+        const vk = ev.keyCode || fallbackVk;
+        const name = (ev.key === ' ' ? 'SPACE' : ev.key.toUpperCase());
+        setText(labelSel, name);
+        onPicked(vk, name);
+      };
+      const onMouse = ev => {
+        if (ev.button === 0 || ev.button === 2) return;
+        ev.preventDefault();
+        cleanup();
+        const map = { 1: [0x04, 'MIDDLE MOUSE'], 3: [0x05, 'MOUSE4'], 4: [0x06, 'MOUSE5'] };
+        const picked = map[ev.button] || [0x05, 'MOUSE' + ev.button];
+        setText(labelSel, picked[1]);
+        onPicked(picked[0], picked[1]);
+      };
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('mousedown', onMouse, true);
+    };
+  };
+  bindHotkeyCapture($('#btnDragHotkey'), '#dragHkLabel', 0x77, (vk, name) => {
+    S.dragHkVk = vk; S.dragHkName = name; saveDrag();
+  });
+  const saveStab = async () => {
+    const r = await call('set_stabilizer_config', $('#stabOn').checked, parseInt($('#stabLevel').value, 10),
+      S.stabMode || 'precision', parseInt($('#stabCap').value, 10), S.stabHkVk || 0x78, S.stabHkName || 'F9');
+    toast(r, 'Shot Stabilizer'); loadAim();
+  };
+  bindHotkeyCapture($('#btnStabHotkey'), '#stabHkLabel', 0x78, (vk, name) => {
+    S.stabHkVk = vk; S.stabHkName = name; saveStab();
+  });
+  $('#stabOn').onchange = saveStab;
+  $('#btnStabSave').onclick = saveStab;
+  $('#stabLevel').oninput = () => setText('#stabLvlVal', $('#stabLevel').value + ' / 10');
+  $('#stabCap').oninput = () => setText('#stabCapVal', $('#stabCap').value + ' px');
+  $$('[data-stabmode]').forEach(b => b.onclick = () => {
+    S.stabMode = b.dataset.stabmode;
+    $$('[data-stabmode]').forEach(x => x.classList.toggle('active', x === b));
+    saveStab();
+  });
+  $('#btnRegRestore').onclick = () => guarded(null, async () => {
+    if (!await confirmBox('Pulihkan Regedit Baku?', 'Seluruh nilai Registry mouse/cursor & pengaturan lain akan dikembalikan persis seperti di restore_point.json.')) return;
+    const r = await call('restore_backup'); toast(r, 'Restore Regedit'); loadRegedit(); refreshModules();
+  });
+  $('#btnRestore').onclick = () => guarded(null, async () => {
+    if (!await confirmBox('Pulihkan Pengaturan Baku?', 'Seluruh nilai Registry, Power Plan, config emulator, dan prioritas proses akan dikembalikan persis seperti di restore_point.json.')) return;
+    const r = await call('restore_backup'); toast(r, 'Restore');
+  });
+  $('#btnBackup').onclick = () => guarded(null, async () => { const r = await call('create_backup'); toast(r, 'Backup Snapshot'); });
+  $('#btnRescan').onclick = async () => { const r = await call('get_emulator_profile'); toast({ status:r.status, message:r.status === 'ok' ? (r.emulator.running ? `${r.emulator.name} terdeteksi (PID ${r.emulator.pid}).` : 'Emulator tidak berjalan.') : r.message }, 'Pindai Ulang'); refreshModules(); };
+  $('#btnExport').onclick = $('#btnExport2').onclick = async () => { const r = await call('export_logs'); toast(r, 'Laporan'); if (r.status === 'ok') call('open_folder', 'logs'); };
+  $('#btnAdmin').onclick = async () => { const r = await call('relaunch_as_admin'); toast(r, 'Administrator'); };
+  $('#btnCalRec').onclick = $('#btnCalRec2').onclick = async () => { const r = await call('apply_recommended_calibration'); toast(r, 'Kalibrasi'); S.calTouched = false; loadCalibration(); refreshModules(); };
+  $('#btnCalApply').onclick = async () => {
+    const r = await call('apply_dpi_calibration', parseInt($('#calSens').value, 10), parseInt($('#calDpi').value, 10), $('#calAccel').checked);
+    toast(r, 'Kalibrasi'); S.calTouched = false; loadCalibration(); refreshModules();
+  };
+  $('#calSens').oninput = () => { S.calTouched = true; updateCalLabels(); };
+  $('#calDpi').onchange = () => { S.calTouched = true; };
+  $('#hwDpi').oninput = updateCalLabels;
+  $('#logFilter').onchange = loadAllLogs;
+  $('#btnEmuRefresh').onclick = loadEmulator;
+  $('#btnEmuBoost').onclick = async () => { const r = await call('toggle_module', 'emu_priority', true); toast(r, 'Prioritas Emulator'); loadEmulator(); refreshModules(); };
+  $('#btnEmuLaunch').onclick = async () => { const r = await call('launch_emulator_boosted'); toast(r, 'Emulator'); setTimeout(loadEmulator, 3000); };
+  $('#btnEmuCache').onclick = async () => { const r = await call('run_action', 'emu_cache'); toast(r, 'Cache Emulator'); };
+  $('#btnUncapOn').onclick = async () => { const r = await call('boost_emulator_fps', true, parseInt($('#ucMult').value, 10)); toast(r, 'FPS Uncap Engine'); loadUncap(); refreshModules(); };
+  $('#btnUncapOff').onclick = async () => { const r = await call('boost_emulator_fps', false, 2); toast(r, 'FPS Uncap Engine'); loadUncap(); refreshModules(); };
+  $('#btnLaunch').onclick = enterLobby;
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' || S.entered) return;
+    e.preventDefault();
+    if (boot.finalized) enterLobby(); else boot.accel = true;
+  });
+}
+function startApp() {
+  pollStats();
+  refreshModules();
+  setInterval(() => { if (!S.busy && !S.togglesBusy.size) refreshModules(); }, 6000);
+  setInterval(() => { if (S.page === 'emulator') loadEmulator(); if (S.page === 'logs') loadAllLogs(); if (S.page === 'aim') loadAim(); }, 2000);
+}
+
+bindUI();
+initVideo();
+runBoot();
+</script>
+</body>
+</html>
