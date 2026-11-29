@@ -131,7 +131,15 @@ kbd{font:700 9px var(--mono);background:#e8e8ea;color:#000;padding:2px 6px;borde
 .hero .badge{display:inline-flex;align-items:center;font:700 10px var(--mono);letter-spacing:1px;border:1px solid var(--line2);background:#18181c;padding:5px 9px;border-radius:4px}
 .hero .ver{font:700 10px var(--mono);color:var(--muted);letter-spacing:1px;margin-top:10px}
 .hero h2{font:800 30px var(--sans);letter-spacing:1px;margin-top:4px}
-.hero p{font-size:12.5px;color:var(--muted);max-width:470px;margin-top:6px;line-height:1.55}
+.hero p{font-size:12.5px;color:var(--muted);max-width:520px;margin-top:6px;line-height:1.55}
+.hero-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px;max-width:540px}
+.hh-pill{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:6px;border:1px solid var(--line2);background:rgba(255,255,255,.025);font:700 10.5px var(--mono);color:#e4e4ec;letter-spacing:.3px}
+.hh-pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex-shrink:0}
+.hh-pill.hot{border-color:#4a232b;background:rgba(244,63,94,.08);color:#ffe4e6}
+.hh-pill.hot i{background:#fb7185;box-shadow:0 0 8px #fb7185}
+.lic-feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.lic-feat{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;border:1px solid var(--line);background:#0c0c10;font:700 9.5px var(--mono);color:#d4d4dc}
+.lic-feat i{width:5px;height:5px;border-radius:50%;background:var(--ok);flex-shrink:0}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
 .btn{display:inline-flex;align-items:center;gap:7px;border-radius:5px;font-size:12.5px;padding:10px 15px;border:1px solid var(--line2);background:#18181c;color:#fff;transition:.15s;white-space:nowrap}
 .btn:hover:not(:disabled){background:#222228}
@@ -244,6 +252,60 @@ select:focus,input[type=number]:focus{border-color:#555}
 .modal-box .row-btns{justify-content:flex-end}
 .offline{display:none;background:#2a1414;border-bottom:1px solid #4d2020;color:#fca5a5;font:11px var(--mono);padding:7px 22px}
 .offline.show{display:block}
+.app.locked{display:none!important}
+/* ============================== LICENSE LOCK SCREEN ============================== */
+#licenseLock{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 35%,#18181f 0%,#060608 70%);display:none;align-items:center;justify-content:center;padding:24px}
+#licenseLock.show{display:flex}
+.lic-grid{position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px}
+.lic-card{position:relative;z-index:2;width:100%;max-width:470px;background:rgba(15,15,19,.95);border:1px solid var(--line2);border-radius:12px;padding:28px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.78),0 0 0 1px rgba(255,255,255,.04) inset}
+.lic-head{display:flex;align-items:center;gap:14px;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.lic-logo{width:44px;height:44px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.28);flex-shrink:0}
+.lic-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.lic-title{font:800 17px var(--sans);letter-spacing:.6px;color:#fff}
+.lic-sub{font:700 10px var(--mono);color:var(--muted);letter-spacing:1.1px;margin-top:3px}
+.lic-badge{margin-left:auto;font:700 9px var(--mono);letter-spacing:1px;padding:4px 8px;border:1px solid var(--line2);border-radius:4px;background:#131317;color:#e5e5ea}
+.lic-label{display:flex;justify-content:space-between;align-items:center;font:700 10px var(--mono);letter-spacing:1px;color:var(--muted);margin-bottom:7px}
+.lic-input{width:100%;padding:12px 14px;border-radius:7px;border:1px solid var(--line2);background:#09090c;color:#fff;font:700 13.5px var(--mono);letter-spacing:.8px;outline:none;transition:border-color .15s,box-shadow .15s}
+.lic-input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.lic-input::placeholder{color:#52525c;font-weight:400;letter-spacing:.2px}
+.lic-actions{display:flex;gap:8px;margin-top:14px}
+.lic-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px;border-radius:7px;border:1px solid #fff;background:#fff;color:#000;font:800 11.5px var(--mono);letter-spacing:1.2px;transition:.15s}
+.lic-btn:hover:not(:disabled){background:#e5e5ea;box-shadow:0 0 22px rgba(255,255,255,.25)}
+.lic-btn:disabled{opacity:.55;cursor:not-allowed}
+.lic-btn.sec{flex:0 0 auto;background:#16161b;color:#fff;border-color:var(--line2)}
+.lic-btn.sec:hover:not(:disabled){background:#22222a;box-shadow:none}
+.lic-spin{width:14px;height:14px;border:2px solid rgba(0,0,0,.22);border-top-color:#000;border-radius:50%;display:none;animation:licSpin .7s linear infinite}
+.lic-spin.show{display:inline-block}
+@keyframes licSpin{to{transform:rotate(360deg)}}
+.lic-msg{margin-top:14px;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:#0c0c10;font:11.5px/1.5 var(--sans);color:#c4c4cc;min-height:40px;display:flex;align-items:center;gap:8px}
+.lic-msg.err{border-color:#5b2323;background:#201010;color:#fca5a5}
+.lic-msg.warn{border-color:#54461c;background:#1f1a0d;color:#fde047}
+.lic-msg.ok{border-color:#1f4d2d;background:#0e1f14;color:#86efac}
+.lic-hwid-box{margin-top:16px;padding:10px 12px;border-radius:6px;border:1px dashed var(--line2);background:#0a0a0d;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lic-hwid-box small{display:block;font:700 9px var(--mono);color:var(--dim);letter-spacing:1px;margin-bottom:2px}
+.lic-hwid-box code{font:700 10.5px var(--mono);color:#d4d4dc;word-break:break-all;user-select:text}
+.lic-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font:10px var(--mono);color:var(--dim)}
+/* ============================== NO RECOIL / CURVE MODE ============================== */
+.nr-card{background:linear-gradient(180deg,#141114,#0d0b0e);border:1px solid #381e24;border-radius:10px;padding:18px;margin-bottom:14px}
+.nr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.nr-title{font:800 13px var(--mono);letter-spacing:1.2px;color:#ff4d6d;display:flex;align-items:center;gap:8px}
+.nr-status{font:700 10px var(--mono);letter-spacing:1px;padding:3px 9px;border-radius:4px;border:1px solid #4a232b;background:#1f1115;color:#ff758f}
+.nr-status.on{color:#4ade80;border-color:#1f4d2d;background:#0e1f14}
+.nr-opt{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-radius:8px;border:1px solid var(--line2);background:#141418;color:#d4d4dc;font:800 12.5px var(--mono);letter-spacing:1.1px;margin-bottom:8px;transition:.18s}
+.nr-opt:hover{border-color:#ff4d6d;color:#fff}
+.nr-opt.active{background:linear-gradient(90deg,#e11d48,#be123c);border-color:#fb7185;color:#fff;box-shadow:0 0 22px rgba(225,29,72,.35)}
+.nr-graph{border:1px solid var(--line);border-radius:8px;background:#09090c;padding:12px 14px;margin:10px 0 12px}
+.nr-graph-h{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted);margin-bottom:6px}
+.nr-graph svg{width:100%;height:110px;display:block}
+.nr-graph-f{display:flex;justify-content:space-between;font:9.5px var(--mono);color:var(--dim);margin-top:4px}
+.nr-apply{width:100%;padding:12px 16px;border-radius:8px;border:1px solid #fb7185;background:linear-gradient(90deg,#e11d48,#f43f5e);color:#fff;font:800 12px var(--mono);letter-spacing:1.3px;transition:.18s}
+.nr-apply:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 0 22px rgba(244,63,94,.4)}
+.nr-apply:disabled{opacity:.65;cursor:wait}
+.nr-pbar{height:4px;background:#1f1619;border-radius:3px;margin:10px 0 6px;overflow:hidden}
+.nr-pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e11d48,#fb7185);transition:width .18s linear}
+.nr-pnote{font:10.5px var(--mono);color:var(--muted);min-height:16px;margin-bottom:10px}
+.nr-revert{width:100%;padding:10px 14px;border-radius:8px;border:1px solid #3b2328;background:#171013;color:#d4c4c8;font:700 11.5px var(--mono);letter-spacing:1.2px;transition:.15s}
+.nr-revert:hover:not(:disabled){border-color:#fb7185;color:#fff;background:#231419}
 @media (max-width:1250px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mods{grid-template-columns:1fr}.sp-col{width:280px}}
 </style>
 </head>
@@ -326,9 +388,62 @@ select:focus,input[type=number]:focus{border-color:#555}
 </div>
 
 <!-- ===================================================================== -->
+<!-- 1B. LICENSE LOCK SCREEN (WAJIB VALIDASI LICENSESEAT + HWID 1 DEVICE)  -->
+<!-- ===================================================================== -->
+<div id="licenseLock" aria-modal="true" role="dialog">
+  <div class="lic-grid"></div>
+  <div class="lic-card">
+    <div class="lic-head">
+      <div class="lic-logo"><img src="../assets/logo.jpg" alt="IHSANNX1" /></div>
+      <div>
+        <div class="lic-title"><span class="brand-title">IHSANX<span class="b1">1</span><span class="bx">x</span>VELZXD</span></div>
+        <div class="lic-sub">LICENSE LOCK // HWID 1-PERANGKAT</div>
+      </div>
+      <span class="lic-badge" id="licStateBadge">TERKUNCI</span>
+    </div>
+
+    <div class="lic-feats">
+      <div class="lic-feat"><i></i>99% Headshot Settings</div>
+      <div class="lic-feat"><i></i>Smooth &amp; Optimized Gameplay</div>
+      <div class="lic-feat"><i></i>Easy to Use – One Click Setup</div>
+      <div class="lic-feat"><i></i>Trusted by Thousands of Players</div>
+    </div>
+
+    <div class="lic-label">
+      <span>MASUKKAN KODE LISENSI (LICENSE KEY)</span>
+      <span id="licSavedHint" style="color:var(--dim)"></span>
+    </div>
+    <input type="text" class="lic-input" id="licInput" placeholder="Contoh: OPT-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
+
+    <div class="lic-actions">
+      <button class="lic-btn" id="btnLicActivate">
+        <span class="lic-spin" id="licSpin"></span>
+        <span id="btnLicText">AKTIVASI / LOGIN</span>
+      </button>
+      <button class="lic-btn sec" id="btnLicRetry" style="display:none">CEK ULANG</button>
+    </div>
+
+    <div class="lic-msg" id="licMsg">Memeriksa status lisensi perangkat...</div>
+
+    <div class="lic-hwid-box">
+      <div style="min-width:0;flex:1">
+        <small>DEVICE ID (HWID PERANGKAT INI)</small>
+        <code id="licHwid">MEMINDAI HWID...</code>
+      </div>
+      <button class="btn sm" id="btnCopyHwid" type="button">Salin</button>
+    </div>
+
+    <div class="lic-foot">
+      <span>PROTECTED BY LICENSESEAT</span>
+      <span>1 LISENSI = 1 PERANGKAT</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
 <!-- APP SHELL                                                               -->
 <!-- ===================================================================== -->
-<div class="app" id="app">
+<div class="app locked" id="app">
   <aside class="side">
     <div class="logo">
       <div class="shield" style="overflow:hidden;padding:0"><img src="../assets/logo.jpg" alt="IHSANNX1" /></div>
@@ -359,6 +474,7 @@ select:focus,input[type=number]:focus{border-color:#555}
     </div>
 
     <div class="side-foot">
+      <div class="sf-row"><span>LISENSI</span><b id="sfLicense" class="ok">--</b></div>
       <div class="sf-row"><span>INTEGRITAS SISTEM</span><b id="sfBackup">--</b></div>
       <div class="sf-row"><span>LATENSI</span><b id="sfPing">--</b></div>
       <div class="sf-row"><span>HAK AKSES</span><b id="sfAdmin">--</b></div>
@@ -388,12 +504,19 @@ select:focus,input[type=number]:focus{border-color:#555}
             <span class="badge"><i class="dot" id="heroDot"></i><span id="heroBadge">STATUS: MEMUAT...</span></span>
             <div class="ver mono" id="heroVer">VERSI ENGINE: --</div>
             <h2>OPTIMIZER TOOLS</h2>
-            <p>Pusat kendali kinerja sistem operasi, latensi perangkat input, dan akselerasi emulator untuk semua spek PC/Laptop (Intel, AMD Ryzen, iGPU, GTX, RTX). Setiap perubahan dicatat otomatis ke restore point sebelum dieksekusi.</p>
+            <p>Pusat kendali kinerja sistem operasi, latensi perangkat input, dan akselerasi emulator untuk semua spek PC/Laptop (No-GPU, Intel, AMD Ryzen, iGPU, GTX, RTX). Setiap perubahan dicatat otomatis ke restore point sebelum dieksekusi.</p>
+            <div class="hero-highlights">
+              <div class="hh-pill hot"><i></i>99% Headshot Settings</div>
+              <div class="hh-pill"><i></i>Smooth &amp; Optimized Gameplay</div>
+              <div class="hh-pill"><i></i>Easy to Use – One Click Setup</div>
+              <div class="hh-pill"><i></i>Trusted by Thousands of Players</div>
+            </div>
           </div>
           <div class="hero-actions">
-            <button class="btn primary" id="btnOptimize"><span data-icon="bolt"></span>Aktifkan Optimasi Penuh</button>
-            <button class="btn" id="btnRestore"><span data-icon="undo"></span>Pulihkan Pengaturan Baku</button>
-            <button class="btn" id="btnBackup"><span data-icon="save"></span>Buat Backup Snapshot</button>
+            <button class="btn primary" id="btnOneClickAll"><span data-icon="target"></span>One Click Setup (Headshot + Smooth)</button>
+            <button class="btn" id="btnOptimize"><span data-icon="bolt"></span>Optimasi Sistem</button>
+            <button class="btn" id="btnRestore"><span data-icon="undo"></span>Pulihkan Baku</button>
+            <button class="btn" id="btnBackup"><span data-icon="save"></span>Backup Snapshot</button>
           </div>
         </div>
 
@@ -570,6 +693,37 @@ select:focus,input[type=number]:focus{border-color:#555}
           </div>
         </div>
         <div class="panel" style="margin-bottom:14px">
+          <div class="panel-h"><h4><span data-icon="sliders"></span>SYSTEM EMULATOR &amp; SETTING MOUSE PENGGUNA</h4><span class="b on" id="upSmoothTier">UNIVERSAL SMOOTH</span></div>
+          <div class="grid2" style="margin-bottom:10px">
+            <div>
+              <div class="kv"><span>Mouse Terhubung Sekarang</span><b id="upMouseConn">--</b></div>
+              <div class="kv"><span>Resolusi Emulator Aktif</span><b id="upEmuRes">--</b></div>
+              <div class="kv"><span>DPI Emulator Aktif</span><b id="upEmuDpi">--</b></div>
+              <div class="kv"><span>Pointer Windows / Multiplier</span><b id="upWinSpeed">--</b></div>
+              <div class="kv"><span>eDPI Efektif (Aktif)</span><b id="upEdpi">--</b></div>
+              <div class="kv"><span>Software Mouse (Sesuai Mouse)</span><b id="upSwDetect">--</b></div>
+            </div>
+            <div>
+              <div class="field"><label>DPI MOUSE HARDWARE PENGGUNA <b id="upMouseDpiLbl">800 DPI</b></label>
+                <input type="number" id="upMouseDpi" value="800" min="100" max="32000" step="50" />
+              </div>
+              <label class="check"><input type="checkbox" id="upUseSw" /> Pengguna memakai Software Mouse (G HUB / Synapse / Fantech / Rexus / dll.)</label>
+              <div class="grid2" style="gap:10px">
+                <div class="field" style="margin-bottom:8px"><label>NAMA SOFTWARE MOUSE</label>
+                  <input type="text" id="upSwName" placeholder="Contoh: Logitech G HUB / Tidak Pakai" style="background:#0d0d10;border:1px solid var(--line2);color:#fff;border-radius:5px;padding:8px 10px;font:12px var(--mono);outline:none" />
+                </div>
+                <div class="field" style="margin-bottom:8px"><label>DPI SOFTWARE MOUSE</label>
+                  <input type="number" id="upSwDpi" value="800" min="100" max="32000" step="50" />
+                </div>
+              </div>
+              <div class="row-btns" style="margin-top:4px">
+                <button class="btn primary sm" id="btnSaveUserProf"><span data-icon="check"></span>Simpan Setting Emulator &amp; Mouse</button>
+              </div>
+            </div>
+          </div>
+          <div class="note" id="upSmoothAdvice" style="padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0d0d10">Memuat rekomendasi stabilisasi Free Fire untuk hardware Anda (No-GPU / iGPU / Ryzen / GTX / RTX)...</div>
+        </div>
+        <div class="panel" style="margin-bottom:14px">
           <div class="panel-h"><h4><span data-icon="bolt"></span>FPS UNCAP ENGINE (STELLARY / UncapEngine.dll)</h4><span class="b" id="ucBadge">STANDBY</span></div>
           <div class="grid3" style="margin-bottom:10px">
             <div class="kv"><span>Live FPS</span><b id="ucFps">--</b></div>
@@ -619,6 +773,65 @@ select:focus,input[type=number]:focus{border-color:#555}
               • <b>Linear Curve 1:1</b>: Menyamakan kurva SmoothMouseX/Y agar drag ke kepala stabil tanpa percepatan mendadak.<br>
               • <b>Keyboard Delay 0 / Rate 31</b>: Mengurangi delay saat ganti senjata cepat atau gloo wall.<br>
               • <b>100% Aman</b>: Seluruh nilai dicatat di <code>restore_point.json</code> dan kembali identik saat dipulihkan.
+            </div>
+          </div>
+        </div>
+        <div class="nr-card">
+          <div class="nr-top">
+            <div class="nr-title"><span data-icon="target"></span>NO RECOIL // GET ZERO RECOIL — LEGIT HEAD ONLY PRECISION</div>
+            <span class="nr-status" id="nrStatusBadge">STANDBY</span>
+          </div>
+          <div class="grid2" style="gap:16px">
+            <div>
+              <div style="font:700 10px var(--mono);color:#ff758f;letter-spacing:1.1px;margin-bottom:8px">CURVE MODE</div>
+              <button class="nr-opt active" id="btnNrLinear" data-nrcurve="linear" type="button"><span>LINEAR</span><span id="nrChkLinear">&#10003;</span></button>
+              <button class="nr-opt" id="btnNrNatural" data-nrcurve="natural" type="button"><span>NATURAL</span><span id="nrChkNatural"></span></button>
+              <div class="nr-graph">
+                <div class="nr-graph-h"><span id="nrGraphY">57</span><span id="nrGraphMode">Locked X &amp; Y (1:1)</span></div>
+                <svg viewBox="0 0 320 110" preserveAspectRatio="none">
+                  <g stroke="rgba(255,255,255,.06)" stroke-width="1">
+                    <line x1="0" y1="22" x2="320" y2="22"/><line x1="0" y1="55" x2="320" y2="55"/><line x1="0" y1="88" x2="320" y2="88"/>
+                    <line x1="80" y1="0" x2="80" y2="110"/><line x1="160" y1="0" x2="160" y2="110"/><line x1="240" y1="0" x2="240" y2="110"/>
+                  </g>
+                  <path id="nrCurveGlow" d="M 10 98 L 310 14" fill="none" stroke="rgba(244,63,94,.28)" stroke-width="6" stroke-linecap="round"/>
+                  <path id="nrCurveLine" d="M 10 98 L 310 14" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle id="nrCurveDot" cx="310" cy="14" r="3.5" fill="#fb7185"/>
+                </svg>
+                <div class="nr-graph-f"><span>0</span><span>Input speed (counts/ms)</span><span>50</span></div>
+              </div>
+              <button class="nr-apply" id="btnNrApply" type="button">GET ZERO RECOIL — APPLY</button>
+              <div class="nr-pbar"><i id="nrProgFill"></i></div>
+              <div class="nr-pnote" id="nrProgNote">Siap menerapkan kurva Linear 1:1 &amp; presisi Head Only legit.</div>
+              <button class="nr-revert" id="btnNrRevert" type="button">REVERT</button>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:space-between">
+              <div>
+                <div class="mod" style="margin-bottom:12px;border-color:#381e24;background:#110e11">
+                  <div class="ic" style="border-color:#4a232b;color:#fb7185"><span data-icon="bolt"></span></div>
+                  <div class="body">
+                    <div class="ttl">Aktifkan Get Zero Recoil (Head Focus)</div>
+                    <div class="desc">Mengoptimalkan presisi input Windows 1:1 (legit) &amp; meredam getaran vertikal agar aim fokus tetap lengket di area kepala tanpa tembus awan.</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="nrOn"><span></span></label>
+                </div>
+                <div class="field"><label>MODE FOKUS PRESISI HEAD</label>
+                  <div class="chips" style="margin-bottom:0">
+                    <button class="chip-f active" data-nrfocus="head_only" type="button">Head Only Precision (Legit)</button>
+                    <button class="chip-f" data-nrfocus="spray_control" type="button">Zero Recoil Spray (SMG/AR)</button>
+                  </div>
+                </div>
+                <div class="field"><label>KEKUATAN ZERO RECOIL <b id="nrStrVal">7 / 10</b></label><input type="range" id="nrStr" min="1" max="10" value="7" /></div>
+                <div class="field"><label>BATAS KUNCI HEAD (ANTI TEMBUS AWAN) <b id="nrCapVal">110 px</b></label><input type="range" id="nrCap" min="60" max="220" step="10" value="110" /></div>
+                <div class="field"><label>SHORTCUT ON / OFF ZERO RECOIL <b id="nrHkLabel">F10</b></label>
+                  <div class="row-btns">
+                    <button class="btn sm" id="btnNrHotkey" type="button"><span data-icon="key"></span>Ubah Shortcut (Tekan Tombol...)</button>
+                    <span class="note" style="align-self:center">Tekan shortcut kapan saja untuk ON/OFF cepat.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="note" style="padding:10px 12px;border:1px solid #2e1b20;border-radius:6px;background:#0c0a0d">
+                • <b>100% Legit Input Calibration</b>: Tidak memodifikasi memori game; hanya menyelaraskan kurva mouse Windows (Linear 1:1 / Natural) &amp; stabilisasi input emulator, dan dapat di-<b>REVERT</b> kapan saja.
+              </div>
             </div>
           </div>
         </div>
@@ -733,6 +946,14 @@ select:focus,input[type=number]:focus{border-color:#555}
             </div>
             <label class="switch"><input type="checkbox" id="setKillEmu"><span></span></label>
           </div>
+          <div class="mod">
+            <div class="ic"><span data-icon="key"></span></div>
+            <div class="body">
+              <div class="ttl">Status Lisensi &amp; HWID Lock <span class="b on" id="setLicStatus">TERVERIFIKASI</span></div>
+              <div class="desc">Kode Lisensi: <b id="setLicKey">--</b> &nbsp;|&nbsp; HWID: <code id="setLicHwid" style="user-select:text">--</code></div>
+            </div>
+            <button class="btn sm" id="btnLicLogout">Ganti / Keluar Lisensi</button>
+          </div>
         </div>
       </div>
 
@@ -791,14 +1012,14 @@ const ICONS = {
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ICONS.bolt}</svg>`;
 function hydrateIcons(root = document) { root.querySelectorAll('[data-icon]').forEach(el => { if (!el.dataset.done) { el.innerHTML = icon(el.dataset.icon); el.dataset.done = 1; } }); }
-const MOD_ICON = { gpu_profile:'gpu', gpu_hags:'cpu', gpu_pref_emulator:'monitor', mouse_raw:'mouse', aim_curve:'target', keyboard_response:'key', reg_input_queue:'cpu',
+const MOD_ICON = { gpu_profile:'gpu', gpu_hags:'cpu', gpu_pref_emulator:'monitor', ff_smooth_frame:'bolt', cpu_anti_stutter:'cpu', mouse_raw:'mouse', aim_curve:'target', keyboard_response:'key', reg_input_queue:'cpu',
   emu_priority:'bolt', emu_highfps:'gamepad', emu_uncap:'bolt', emu_mem_trim:'ram', emu_cache:'trash', power_perf:'bolt', timer_res:'clock', reg_priority_sep:'cpu', reg_games_sched:'gpu', net_throttle:'net', net_nagle:'wifi', autostart_bg:'bolt', temp_clean:'trash' };
 const CAT_LABEL = { all:'Semua', gpu:'GPU & Display', input:'Input & DPI', emulator:'Emulator', netos:'Jaringan & OS' };
-const QUICK = ['gpu_profile', 'mouse_raw', 'aim_curve', 'emu_priority', 'emu_uncap', 'power_perf'];
+const QUICK = ['gpu_profile', 'ff_smooth_frame', 'cpu_anti_stutter', 'mouse_raw', 'emu_priority', 'emu_uncap'];
 const PAGE_TITLE = { home:'Konsol Utama', features:'Fitur & Filter Sistem', aim:'Aim Settings', regedit:'Regedit Tweaks', input:'Pengaturan Input & DPI', emulator:'Profil Emulator', settings:'Pengaturan', logs:'Log Aktivitas' };
 
 /* ============================== BRIDGE ============================== */
-const S = { api:null, online:false, stats:null, modules:[], filter:'all', regFilter:'all', regItems:[], page:'home', busy:false, ping:[], cal:null, entered:false, togglesBusy:new Set() };
+const S = { api:null, online:false, licensed:false, appStarted:false, licBusy:false, stats:null, modules:[], filter:'all', regFilter:'all', regItems:[], page:'home', busy:false, ping:[], cal:null, entered:false, togglesBusy:new Set(), upTouched:false, hwid:'', licMeta:{} };
 function waitForApi(timeoutMs = 9000) {
   return new Promise(resolve => {
     const ok = () => window.pywebview && window.pywebview.api && typeof window.pywebview.api.get_system_stats === 'function';
@@ -838,7 +1059,7 @@ function confirmBox(title, text) {
 }
 
 /* ============================== 1. SYSTEM LOAD ============================== */
-const boot = { target:0, shown:0, accel:false, complete:false, stepDur:[], wavePoll:null };
+const boot = { target:0, shown:0, lastTick:0, accel:false, complete:false, stepDur:[], wavePoll:null };
 const video = $('#introVideo');
 function initVideo() {
   const src = $('#introSource');
@@ -885,13 +1106,17 @@ function updateWave(st) {
     if (st.timer_ms) setText('#spTimer', st.timer_ms.toFixed(3) + ' ms');
   }
 }
-function progressLoop() {
-  const diff = boot.target - boot.shown;
-  const step = diff > 0 ? Math.min(Math.max(diff * 0.045, 0.25), 0.55) : 0;
-  boot.shown = boot.accel ? boot.target : boot.shown + step;
-  if (boot.shown > boot.target) boot.shown = boot.target;
+function progressLoop(ts) {
+  // Naik berurutan 0% -> 1% -> 2% -> ... -> 100% tanpa melompati angka
+  const minInterval = boot.accel ? 14 : 38;
+  if (!boot.lastTick) boot.lastTick = ts || performance.now();
+  const now = ts || performance.now();
+  if (boot.shown < boot.target && (now - boot.lastTick) >= minInterval) {
+    boot.shown = Math.min(boot.target, boot.shown + 1);
+    boot.lastTick = now;
+  }
   const p = Math.min(100, Math.max(0, Math.round(boot.shown)));
-  $('#spFill').style.width = boot.shown.toFixed(2) + '%';
+  $('#spFill').style.width = p + '%';
   setText('#spPct', p + '%');
   setText('#spIntegrity', p + '% ARMED');
   if (boot.complete && p >= 100 && !boot.finalized) finalizeBoot();
@@ -972,7 +1197,136 @@ function enterLobby() {
   clearInterval(boot.wavePoll);
   $('#splash').classList.add('hidden');
   setTimeout(releaseVideo, 750);
-  startApp();
+  // Setelah loading 0-100% selesai, WAJIB masuk ke sistem License Lock sebelum membuka menu utama
+  showLicenseLock(true);
+}
+
+/* ============================== 1B. LICENSE LOCK ============================== */
+function setLicLoading(busy, text) {
+  S.licBusy = !!busy;
+  $('#btnLicActivate').disabled = busy;
+  $('#btnLicRetry').disabled = busy;
+  $('#licInput').disabled = busy;
+  $('#licSpin').classList.toggle('show', busy);
+  setText('#btnLicText', busy ? (text || 'MEMVALIDASI...') : 'AKTIVASI / LOGIN');
+}
+function setLicMsg(text, kind = '') {
+  const el = $('#licMsg');
+  el.className = 'lic-msg' + (kind ? ' ' + kind : '');
+  el.textContent = text || '';
+}
+function showLicenseLock(autoValidate = false) {
+  S.licensed = false;
+  $('#app').classList.add('locked');
+  $('#licenseLock').classList.add('show');
+  setText('#licStateBadge', 'TERKUNCI');
+  if (autoValidate) {
+    checkSavedLicense();
+  } else {
+    setLicLoading(false);
+    setTimeout(() => { try { $('#licInput').focus(); } catch (e) {} }, 80);
+  }
+}
+function unlockApp(res) {
+  S.licensed = true;
+  S.hwid = (res && res.hwid) || S.hwid;
+  S.licMeta = (res && res.meta) || {};
+  $('#licenseLock').classList.remove('show');
+  $('#app').classList.remove('locked');
+  setText('#sfLicense', 'AKTIF');
+  setText('#setLicStatus', 'TERVERIFIKASI');
+  setText('#setLicKey', S.licMeta.key_masked || (res && res.saved_key_masked) || 'AKTIF');
+  setText('#setLicHwid', S.hwid || '--');
+  if (!S.appStarted) {
+    S.appStarted = true;
+    startApp();
+  } else {
+    refreshModules();
+  }
+}
+async function checkSavedLicense() {
+  if (!S.online) {
+    setLicLoading(false);
+    setLicMsg('Backend Python tidak terhubung. Jalankan melalui IHSANNX1XVELZZXD.exe.', 'err');
+    return;
+  }
+  setLicLoading(true, 'MEMERIKSA LISENSI...');
+  setLicMsg('Memvalidasi lisensi tersimpan & HWID perangkat ke server LicenseSeat...', '');
+  const st = await call('get_license_status');
+  if (st && st.hwid) {
+    S.hwid = st.hwid;
+    setText('#licHwid', st.hwid);
+  }
+  if (st && st.has_saved_key) {
+    setText('#licSavedHint', 'TERSIMPAN: ' + (st.saved_key_masked || '****'));
+  } else {
+    setText('#licSavedHint', '');
+  }
+  const r = await call('validate_saved_license');
+  if (r && r.hwid) {
+    S.hwid = r.hwid;
+    setText('#licHwid', r.hwid);
+  }
+  if (r && r.licensed) {
+    setLicMsg('Lisensi terverifikasi! Membuka konsol utama...', 'ok');
+    setText('#licStateBadge', 'TERVERIFIKASI');
+    await sleep(350);
+    setLicLoading(false);
+    unlockApp(r);
+    return;
+  }
+  setLicLoading(false);
+  const showRetry = !!(r && r.has_saved_key);
+  $('#btnLicRetry').style.display = showRetry ? 'inline-flex' : 'none';
+  if (r && r.code === 'no_license') {
+    setLicMsg(r.message || 'Silakan masukkan License Key untuk mengaktifkan aplikasi.', '');
+  } else {
+    setLicMsg((r && r.message) || 'Gagal memvalidasi lisensi. Silakan login ulang.', r && r.code === 'offline' ? 'warn' : 'err');
+  }
+  setTimeout(() => { try { $('#licInput').focus(); } catch (e) {} }, 80);
+}
+async function doActivateLicense() {
+  if (S.licBusy) return;
+  const key = ($('#licInput').value || '').trim();
+  if (!key) {
+    setLicMsg('Masukkan License Key terlebih dahulu.', 'warn');
+    $('#licInput').focus();
+    return;
+  }
+  setLicLoading(true, 'MENGAKTIVASI...');
+  setLicMsg('Menghubungi server LicenseSeat & mengikat HWID perangkat...', '');
+  const r = await call('activate_license', key);
+  if (r && r.hwid) {
+    S.hwid = r.hwid;
+    setText('#licHwid', r.hwid);
+  }
+  if (r && r.licensed) {
+    setLicMsg(r.message || 'Aktivasi berhasil!', 'ok');
+    setText('#licStateBadge', 'TERVERIFIKASI');
+    $('#licInput').value = '';
+    await sleep(400);
+    setLicLoading(false);
+    unlockApp(r);
+    return;
+  }
+  setLicLoading(false);
+  setLicMsg((r && r.message) || 'Aktivasi gagal.', r && r.code === 'offline' ? 'warn' : 'err');
+  $('#licInput').focus();
+}
+function installLockAntiBypass() {
+  // Mencegah bypass DOM pada Lock Screen sebelum S.licensed === true
+  const enforce = () => {
+    if (!S.licensed && S.entered) {
+      if (!$('#app').classList.contains('locked')) $('#app').classList.add('locked');
+      if (!$('#licenseLock').classList.contains('show')) $('#licenseLock').classList.add('show');
+    }
+  };
+  try {
+    const obs = new MutationObserver(enforce);
+    obs.observe($('#app'), { attributes: true, attributeFilter: ['class', 'style'] });
+    obs.observe($('#licenseLock'), { attributes: true, attributeFilter: ['class', 'style'] });
+  } catch (e) {}
+  setInterval(enforce, 1200);
 }
 
 /* ============================== 2. LOBBY ============================== */
@@ -1031,8 +1385,10 @@ function renderLogs(logs, sel, limit, filter = 'all') {
 }
 async function pollStats() {
   while (true) {
-    const st = await call('get_system_stats');
-    renderStats(st);
+    try {
+      const st = await call('get_system_stats');
+      renderStats(st);
+    } catch (e) {}
     await sleep(1000);
   }
 }
@@ -1172,6 +1528,40 @@ async function loadAim() {
     S.stabMode = sb.head_lock_mode || 'precision';
     $$('[data-stabmode]').forEach(b => b.classList.toggle('active', b.dataset.stabmode === S.stabMode));
   }
+  const nr = await call('get_no_recoil_status');
+  if (nr.status === 'ok') {
+    S.nrCurve = nr.curve_mode || 'linear';
+    S.nrFocus = nr.focus_mode || 'head_only';
+    S.nrHkVk = nr.hotkey_vk || 0x79;
+    S.nrHkName = nr.hotkey_name || 'F10';
+    $('#nrOn').checked = !!nr.enabled;
+    $('#nrStr').value = nr.strength || 7; setText('#nrStrVal', (nr.strength || 7) + ' / 10');
+    $('#nrCap').value = nr.head_cap || 110; setText('#nrCapVal', (nr.head_cap || 110) + ' px');
+    setText('#nrHkLabel', S.nrHkName);
+    renderNrCurveUI(S.nrCurve, nr.enabled, nr.applied_curve);
+    $$('[data-nrfocus]').forEach(b => b.classList.toggle('active', b.dataset.nrfocus === S.nrFocus));
+    if (nr.enabled) setText('#navAim', 'ACTIVE');
+  }
+}
+function renderNrCurveUI(mode, enabled, appliedCurve) {
+  const isLin = mode !== 'natural';
+  $('#btnNrLinear').classList.toggle('active', isLin);
+  $('#btnNrNatural').classList.toggle('active', !isLin);
+  $('#nrChkLinear').innerHTML = isLin ? '&#10003;' : '';
+  $('#nrChkNatural').innerHTML = !isLin ? '&#10003;' : '';
+  const path = isLin ? 'M 10 98 L 310 14' : 'M 10 98 C 95 92, 190 52, 310 16';
+  $('#nrCurveLine').setAttribute('d', path);
+  $('#nrCurveGlow').setAttribute('d', path);
+  $('#nrCurveDot').setAttribute('cy', isLin ? '14' : '16');
+  setText('#nrGraphMode', isLin ? 'Locked X & Y (1:1)' : 'Natural Head Damped');
+  const st = $('#nrStatusBadge');
+  if (enabled || (appliedCurve && appliedCurve !== 'default')) {
+    st.textContent = (isLin ? 'LINEAR' : 'NATURAL') + (enabled ? ' // ZERO RECOIL ON' : ' ACTIVE');
+    st.className = 'nr-status on';
+  } else {
+    st.textContent = 'STANDBY';
+    st.className = 'nr-status';
+  }
 }
 async function loadRegedit() {
   const r = await call('get_regedit_status');
@@ -1181,10 +1571,17 @@ async function loadRegedit() {
 }
 async function loadSettings() {
   const s = await call('get_settings');
-  if (s.status !== 'ok') return;
-  $('#setAutostart').checked = !!s.autostart_bg;
-  $('#setUnhookClose').checked = !!s.unhook_on_close;
-  $('#setKillEmu').checked = !!s.kill_emu_on_close;
+  if (s.status === 'ok') {
+    $('#setAutostart').checked = !!s.autostart_bg;
+    $('#setUnhookClose').checked = !!s.unhook_on_close;
+    $('#setKillEmu').checked = !!s.kill_emu_on_close;
+  }
+  const lic = await call('get_license_status');
+  if (lic && lic.status === 'ok') {
+    setText('#setLicStatus', lic.licensed ? 'TERVERIFIKASI' : 'TERKUNCI');
+    setText('#setLicKey', (lic.meta && lic.meta.key_masked) || lic.saved_key_masked || '--');
+    setText('#setLicHwid', lic.hwid || '--');
+  }
 }
 async function onToggle(input) {
   const id = input.dataset.mod, want = input.checked;
@@ -1273,6 +1670,32 @@ async function loadEmulator() {
   $('#epConfs').innerHTML = r.configs.length ? r.configs.map(c => `<div class="note" style="margin:6px 0">${esc(c.path)}</div>` + (c.error ? `<div class="empty">${esc(c.error)}</div>` :
     `<table class="tbl"><tr><th>INSTANCE</th><th>DPI</th><th>RESOLUSI</th><th>MAX FPS</th><th>HIGH FPS</th><th>VSYNC</th><th>CPU</th><th>RAM</th><th>RENDERER</th></tr>${c.instances.map(i => `<tr><td>${esc(i.instance)}</td><td>${esc(i.dpi)}</td><td>${esc(i.resolution)}</td><td>${esc(i.max_fps)}</td><td>${esc(i.high_fps)}</td><td>${esc(i.vsync)}</td><td>${esc(i.cpus)}</td><td>${esc(i.ram)}</td><td>${esc(i.graphics)}</td></tr>`).join('')}</table>`)).join('')
     : '<div class="empty">Tidak ada bluestacks.conf yang ditemukan.</div>';
+  const up = r.user_profile;
+  if (up) {
+    const mLabel = up.connected_mouse_name
+      ? `${up.connected_mouse_name}${up.connected_mouse_brand && up.connected_mouse_brand !== 'GENERIC' ? ' (' + up.connected_mouse_brand + ')' : ''}`
+      : 'Mouse USB / Standar';
+    setText('#upMouseConn', mLabel);
+    setText('#upEmuRes', up.emu_resolution || '-');
+    setText('#upEmuDpi', up.emu_dpi && up.emu_dpi !== '-' ? up.emu_dpi + ' DPI' : '-');
+    setText('#upWinSpeed', `${up.windows_pointer_speed}/20 (x${up.windows_multiplier})`);
+    setText('#upEdpi', `${up.effective_dpi} eDPI`);
+    const det = up.detected_mouse_software || [];
+    setText('#upSwDetect', det.length
+      ? det.map(x => x.name + ' (Aktif)').join(', ')
+      : 'Tidak Menggunakan Software Mouse (Bawaan Hardware / Windows)');
+    setText('#upSmoothTier', up.smooth_tier || 'UNIVERSAL SMOOTH');
+    setText('#upSmoothAdvice', up.smooth_advice || '--');
+    if (!S.upTouched) {
+      $('#upMouseDpi').value = up.mouse_dpi || 800;
+      setText('#upMouseDpiLbl', (up.mouse_dpi || 800) + ' DPI');
+      $('#upUseSw').checked = !!up.uses_mouse_software;
+      $('#upSwName').value = up.uses_mouse_software ? (up.mouse_software_name || '') : '';
+      $('#upSwDpi').value = up.uses_mouse_software ? (up.mouse_software_dpi || up.mouse_dpi || 800) : '';
+      $('#upSwName').disabled = !up.uses_mouse_software;
+      $('#upSwDpi').disabled = !up.uses_mouse_software;
+    }
+  }
   loadUncap();
 }
 async function loadUncap() {
@@ -1306,7 +1729,7 @@ function go(page) {
 async function loadAllLogs() { const logs = await call('get_logs', 200); if (Array.isArray(logs)) renderLogs(logs, '#allLogs', 200, $('#logFilter').value); }
 async function guarded(btn, fn) {
   if (S.busy) return; S.busy = true;
-  const btns = ['#btnOptimize', '#btnRestore', '#btnBackup'].map(s => $(s)); btns.forEach(b => b.disabled = true);
+  const btns = ['#btnOneClickAll', '#btnOptimize', '#btnRestore', '#btnBackup'].map(s => $(s)).filter(Boolean); btns.forEach(b => b.disabled = true);
   try { await fn(); } finally { S.busy = false; btns.forEach(b => b.disabled = false); refreshModules(); }
 }
 function bindUI() {
@@ -1323,6 +1746,17 @@ function bindUI() {
   $$('#regFilters .pill').forEach(p => p.onclick = () => {
     $$('#regFilters .pill').forEach(x => x.classList.remove('active'));
     p.classList.add('active'); S.regFilter = p.dataset.regcat; renderRegeditItems();
+  });
+  $('#btnOneClickAll').onclick = () => guarded(null, async () => {
+    const r1 = await call('optimize_all');
+    const r2 = await call('apply_aim_preset');
+    const r3 = await call('apply_no_recoil', true, S.nrCurve || 'linear', 7, 'head_only', 110, S.nrHkVk || 0x79, S.nrHkName || 'F10');
+    const okAll = r1.status !== 'error' && r2.status === 'ok' && r3.status === 'ok';
+    toast({
+      status: okAll ? 'ok' : 'partial',
+      message: 'One Click Setup selesai: Smooth & Optimized Gameplay + 99% Headshot Settings (Linear 1:1 + Zero Recoil) aktif!'
+    }, 'One Click Setup');
+    loadAim();
   });
   $('#btnOptimize').onclick = () => guarded(null, async () => {
     const r = await call('optimize_all'); toast(r, 'Optimasi Penuh');
@@ -1414,6 +1848,54 @@ function bindUI() {
     $$('[data-stabmode]').forEach(x => x.classList.toggle('active', x === b));
     saveStab();
   });
+  // No Recoil / Get Zero Recoil (Curve Mode Linear & Natural + Head Only Precision)
+  const runApplyNoRecoil = async (enableFlag) => {
+    const btn = $('#btnNrApply');
+    const mode = S.nrCurve || 'linear';
+    btn.disabled = true;
+    btn.textContent = 'APPLYING...';
+    setText('#nrProgNote', `Applying ${mode === 'natural' ? 'Natural' : 'Linear'} curve & Zero Recoil...`);
+    $('#nrProgFill').style.width = '20%';
+    await sleep(140);
+    $('#nrProgFill').style.width = '65%';
+    const wantOn = (enableFlag === undefined) ? true : !!enableFlag;
+    $('#nrOn').checked = wantOn;
+    const r = await call('apply_no_recoil', wantOn, mode, parseInt($('#nrStr').value, 10) || 7,
+      S.nrFocus || 'head_only', parseInt($('#nrCap').value, 10) || 110, S.nrHkVk || 0x79, S.nrHkName || 'F10');
+    $('#nrProgFill').style.width = '100%';
+    await sleep(160);
+    btn.disabled = false;
+    btn.textContent = 'GET ZERO RECOIL — APPLY';
+    setText('#nrProgNote', r.status === 'ok' ? r.message : (r.message || 'Gagal menerapkan Zero Recoil.'));
+    toast(r, 'No Recoil // Head Precision');
+    loadAim(); refreshModules();
+  };
+  $$('[data-nrcurve]').forEach(b => b.onclick = () => {
+    S.nrCurve = b.dataset.nrcurve;
+    renderNrCurveUI(S.nrCurve, $('#nrOn').checked, null);
+  });
+  $$('[data-nrfocus]').forEach(b => b.onclick = () => {
+    S.nrFocus = b.dataset.nrfocus;
+    $$('[data-nrfocus]').forEach(x => x.classList.toggle('active', x === b));
+  });
+  $('#nrStr').oninput = () => setText('#nrStrVal', $('#nrStr').value + ' / 10');
+  $('#nrCap').oninput = () => setText('#nrCapVal', $('#nrCap').value + ' px');
+  $('#nrOn').onchange = () => runApplyNoRecoil($('#nrOn').checked);
+  $('#btnNrApply').onclick = () => runApplyNoRecoil(true);
+  $('#btnNrRevert').onclick = async () => {
+    $('#btnNrRevert').disabled = true;
+    $('#nrProgFill').style.width = '40%';
+    setText('#nrProgNote', 'Reverting curve & No Recoil ke pengaturan baku...');
+    const r = await call('revert_no_recoil');
+    $('#nrProgFill').style.width = '0%';
+    $('#btnNrRevert').disabled = false;
+    setText('#nrProgNote', r.status === 'ok' ? 'Kurva & No Recoil dikembalikan ke baku Windows.' : (r.message || 'Gagal revert.'));
+    toast(r, 'Revert No Recoil');
+    loadAim(); refreshModules();
+  };
+  bindHotkeyCapture($('#btnNrHotkey'), '#nrHkLabel', 0x79, (vk, name) => {
+    S.nrHkVk = vk; S.nrHkName = name; runApplyNoRecoil($('#nrOn').checked);
+  });
   $('#btnRegRestore').onclick = () => guarded(null, async () => {
     if (!await confirmBox('Pulihkan Regedit Baku?', 'Seluruh nilai Registry mouse/cursor & pengaturan lain akan dikembalikan persis seperti di restore_point.json.')) return;
     const r = await call('restore_backup'); toast(r, 'Restore Regedit'); loadRegedit(); refreshModules();
@@ -1441,12 +1923,51 @@ function bindUI() {
   $('#btnEmuCache').onclick = async () => { const r = await call('run_action', 'emu_cache'); toast(r, 'Cache Emulator'); };
   $('#btnUncapOn').onclick = async () => { const r = await call('boost_emulator_fps', true, parseInt($('#ucMult').value, 10)); toast(r, 'FPS Uncap Engine'); loadUncap(); refreshModules(); };
   $('#btnUncapOff').onclick = async () => { const r = await call('boost_emulator_fps', false, 2); toast(r, 'FPS Uncap Engine'); loadUncap(); refreshModules(); };
+  $('#upMouseDpi').oninput = () => { S.upTouched = true; setText('#upMouseDpiLbl', ($('#upMouseDpi').value || 800) + ' DPI'); };
+  $('#upUseSw').onchange = () => {
+    S.upTouched = true;
+    const on = $('#upUseSw').checked;
+    $('#upSwName').disabled = !on;
+    $('#upSwDpi').disabled = !on;
+  };
+  $('#upSwName').oninput = () => { S.upTouched = true; };
+  $('#upSwDpi').oninput = () => { S.upTouched = true; };
+  $('#btnSaveUserProf').onclick = async () => {
+    const r = await call('save_user_emu_profile',
+      parseInt($('#upMouseDpi').value, 10) || 800,
+      $('#upUseSw').checked,
+      $('#upSwName').value || '',
+      parseInt($('#upSwDpi').value, 10) || 0
+    );
+    toast(r, 'Profil Emulator & Mouse');
+    S.upTouched = false;
+    loadEmulator();
+  };
+  $('#btnLicActivate').onclick = doActivateLicense;
+  $('#btnLicRetry').onclick = checkSavedLicense;
+  $('#licInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doActivateLicense(); } });
+  $('#btnCopyHwid').onclick = async () => {
+    const txt = S.hwid || $('#licHwid').textContent || '';
+    try { await navigator.clipboard.writeText(txt); setLicMsg('Device ID (HWID) berhasil disalin ke clipboard.', 'ok'); }
+    catch (e) { setLicMsg('Silakan blok & salin manual HWID di kotak di bawah.', ''); }
+  };
+  $('#btnLicLogout').onclick = async () => {
+    if (!await confirmBox('Ganti / Keluar Lisensi?', 'Lisensi lokal akan dihapus dan aplikasi akan kembali ke layar License Lock.')) return;
+    await call('logout_license');
+    $('#btnLicRetry').style.display = 'none';
+    setText('#licSavedHint', '');
+    setLicMsg('Sesi lisensi dihapus. Silakan masukkan License Key baru.', '');
+    showLicenseLock(false);
+  };
   $('#btnLaunch').onclick = enterLobby;
   document.addEventListener('keydown', e => {
+    // Blokir tombol Escape pada Lock Screen agar tidak bisa di-close/bypass
+    if (!S.licensed && S.entered && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return; }
     if (e.code !== 'Space' || S.entered) return;
     e.preventDefault();
     if (boot.finalized) enterLobby(); else boot.accel = true;
   });
+  installLockAntiBypass();
 }
 function startApp() {
   pollStats();

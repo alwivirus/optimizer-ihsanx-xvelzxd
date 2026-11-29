@@ -32,6 +32,7 @@ import platform
 import re
 import shutil
 import socket
+import ssl
 import stat
 import struct
 import subprocess
@@ -39,6 +40,9 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import webbrowser
 
 try:  # winreg hanya ada di Windows
@@ -52,8 +56,54 @@ import psutil
 # KONSTANTA
 # ============================================================================
 APP_NAME = "IHSANNX1XVELZZXD"
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.6.0"
 IS_WINDOWS = os.name == "nt"
+
+# Konfigurasi LicenseSeat API (HWID Lock 1 Perangkat)
+LICENSESEAT_API_BASE = "https://licenseseat.com/api/v1"
+LICENSESEAT_PRODUCT_SLUG = "optimize-ihsanx1xvelzxf"
+LICENSESEAT_API_KEY = "pk_live_Jabr134mw6XM8NVRBWLMc9gP3JReUq63N"
+
+# Pemetaan merek mouse (VID USB & kata kunci nama perangkat) -> proses software mouse yang AKTIF berjalan
+MOUSE_BRAND_PROFILES = [
+    {"brand": "HYPERX", "vids": ("0951", "03F0"), "hints": ("hyperx", "pulsefire"),
+     "sw_name": "HyperX NGENUITY", "procs": ("ngenuity2.exe", "ngenuity2helper.exe")},
+    {"brand": "LOGITECH", "vids": ("046D",), "hints": ("logitech", "g pro", "g102", "g203", "g304", "g305", "g402", "g502", "superlight", "lightspeed"),
+     "sw_name": "Logitech G HUB", "procs": ("lghub.exe", "lghub_agent.exe", "lghub_system_tray.exe", "logioptionsplus_agent.exe", "lcore.exe")},
+    {"brand": "RAZER", "vids": ("1532",), "hints": ("razer", "viper", "deathadder", "basilisk", "orochi", "cobra"),
+     "sw_name": "Razer Synapse", "procs": ("razer synapse 3.exe", "razer synapse.exe", "razerappengine.exe")},
+    {"brand": "STEELSERIES", "vids": ("1038",), "hints": ("steelseries", "rival", "aerox", "prime", "sensei"),
+     "sw_name": "SteelSeries GG", "procs": ("steelseriesgg.exe", "steelseriesengine.exe")},
+    {"brand": "CORSAIR", "vids": ("1B1C",), "hints": ("corsair", "harpoon", "katar", "sabre", "dark core", "scimitar"),
+     "sw_name": "Corsair iCUE", "procs": ("icue.exe",)},
+    {"brand": "GLORIOUS", "vids": (), "hints": ("glorious", "model o", "model d", "model i"),
+     "sw_name": "Glorious Core", "procs": ("glorious core.exe", "gloriouscore.exe")},
+    {"brand": "PULSAR", "vids": ("3367",), "hints": ("pulsar", "xlite"),
+     "sw_name": "Pulsar Fusion", "procs": ("pulsar fusion.exe", "pulsarfusion.exe")},
+    {"brand": "FANTECH", "vids": (), "hints": ("fantech", "helios", "aria", "kanata", "crypto", "venom", "thor", "raigor"),
+     "sw_name": "Fantech Software", "procs": ("fantech.exe", "helios.exe", "aria.exe")},
+    {"brand": "REXUS", "vids": (), "hints": ("rexus", "daxa", "xierra", "arion"),
+     "sw_name": "Rexus / Daxa Software", "procs": ("rexus.exe", "daxa.exe")},
+    {"brand": "VORTEX", "vids": (), "hints": ("vortex", "noir"),
+     "sw_name": "VortexSeries / Noir Software", "procs": ("vortexseries.exe", "noir.exe")},
+    {"brand": "ATK_VXE", "vids": (), "hints": ("vxe", "vgn", "atk", "dragonfly"),
+     "sw_name": "ATK / VXE / VGN Hub", "procs": ("vgn hub.exe", "atk v hub.exe", "vxehub.exe")},
+    {"brand": "LAMZU_AJAZZ", "vids": (), "hints": ("lamzu", "ajazz", "attack shark", "kysona", "delux", "mchose", "zaopin"),
+     "sw_name": "Mouse Driver Software", "procs": ("attack shark.exe", "ajazz.exe", "lamzu.exe")},
+    {"brand": "BLOODY", "vids": ("09DA",), "hints": ("bloody", "a4tech"),
+     "sw_name": "A4Tech Bloody", "procs": ("bloody7.exe", "bloody6.exe")},
+    {"brand": "ASUS", "vids": ("0B05",), "hints": ("rog ", "asus", "gladius", "keris", "harpe"),
+     "sw_name": "ASUS Armoury Crate", "procs": ("armourycrate.exe", "armourycrate.usersessionhelper.exe")},
+    {"brand": "MSI", "vids": ("1462",), "hints": ("msi ", "clutch gm"),
+     "sw_name": "MSI Center", "procs": ("msi.centralserver.exe", "dc_v2.exe")},
+    {"brand": "ZOWIE", "vids": ("260D",), "hints": ("zowie", "benq"),
+     "sw_name": "Zowie (Driverless)", "procs": ()},
+    {"brand": "HP", "vids": ("03F0",), "hints": ("hp ", "omen", "hewlett"),
+     "sw_name": "OMEN Gaming Hub", "procs": ("omencommandcenterbackground.exe", "hp.omen.omeninstallmonitor.exe")},
+]
+UNIVERSAL_MOUSE_SOFTWARE = [
+    ("X-Mouse Button Control", ("xmousebuttoncontrol.exe",)),
+]
 
 if getattr(sys, "frozen", False):
     BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
@@ -421,8 +471,11 @@ class Native:
     @staticmethod
     def timer_query() -> dict:
         ntdll = ctypes.WinDLL("ntdll")
+        fn = ntdll.NtQueryTimerResolution
+        fn.argtypes = [ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong)]
+        fn.restype = ctypes.c_long
         coarse, fine, cur = ctypes.c_ulong(), ctypes.c_ulong(), ctypes.c_ulong()
-        status = ntdll.NtQueryTimerResolution(ctypes.byref(coarse), ctypes.byref(fine), ctypes.byref(cur))
+        status = fn(ctypes.byref(coarse), ctypes.byref(fine), ctypes.byref(cur))
         if status != 0:
             raise OSError(f"NtQueryTimerResolution NTSTATUS 0x{status & 0xFFFFFFFF:08X}")
         return {"coarsest_ms": coarse.value / 10000, "finest_ms": fine.value / 10000, "current_ms": cur.value / 10000,
@@ -538,28 +591,35 @@ class UncapEngine:
         if not IS_WINDOWS or not pid:
             return 0, 0
         u32 = ctypes.WinDLL("user32", use_last_error=True)
+        enum_proc_t = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+        u32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32)]
+        u32.GetWindowThreadProcessId.restype = ctypes.c_uint32
+        u32.IsWindowVisible.argtypes = [ctypes.c_void_p]
+        u32.IsWindowVisible.restype = ctypes.c_int
+        u32.EnumWindows.argtypes = [enum_proc_t, ctypes.c_void_p]
+        u32.EnumWindows.restype = ctypes.c_int
         found = []
 
-        @ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+        @enum_proc_t
         def enum_cb(hwnd, _):
             p = ctypes.c_uint32(0)
             tid = u32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
             if p.value == pid and u32.IsWindowVisible(hwnd):
-                found.append((tid, hwnd))
+                found.append((int(tid), int(hwnd)))
                 return 0
             return 1
 
-        u32.EnumWindows(enum_cb, 0)
+        u32.EnumWindows(enum_cb, None)
         if not found:
-            @ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+            @enum_proc_t
             def enum_any(hwnd, _):
                 p = ctypes.c_uint32(0)
                 tid = u32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
                 if p.value == pid:
-                    found.append((tid, hwnd))
+                    found.append((int(tid), int(hwnd)))
                     return 0
                 return 1
-            u32.EnumWindows(enum_any, 0)
+            u32.EnumWindows(enum_any, None)
         return found[0] if found else (0, 0)
 
     @staticmethod
@@ -735,8 +795,9 @@ def _play_toggle_sound(enabled: bool):
 class AutoDragEngine:
     """Membantu drag vertikal ke atas secara konsisten saat Klik Kiri (tombol tembak) ditahan."""
 
-    def __init__(self, get_emu_pids_fn):
+    def __init__(self, get_emu_pids_fn, is_allowed_fn=None):
         self._get_pids = get_emu_pids_fn
+        self._is_allowed = is_allowed_fn or (lambda: True)
         self._stop = threading.Event()
         self._lock = threading.Lock()
         self.enabled = False
@@ -752,10 +813,18 @@ class AutoDragEngine:
         self.max_drag_cap = 120  # batas atas tarikan (px) agar tidak tembus awan
         self.stabilize_hotkey_vk = 0x78  # default F9
         self.stabilize_hotkey_name = "F9"
+        self.no_recoil_enabled = False
+        self.no_recoil_strength = 7  # 1..10
+        self.no_recoil_focus = "head_only"  # "head_only" | "spray_control"
+        self.no_recoil_cap = 110
+        self.no_recoil_hotkey_vk = 0x79  # default F10
+        self.no_recoil_hotkey_name = "F10"
         self._prev_hk = False
         self._prev_stab_hk = False
+        self._prev_nr_hk = False
         self._on_toggle = None
         self._on_stab_toggle = None
+        self._on_nr_toggle = None
         if IS_WINDOWS:
             threading.Thread(target=self._loop, name="ihx-autodrag", daemon=True).start()
 
@@ -763,7 +832,9 @@ class AutoDragEngine:
                   interval_ms=None, only_emulator=None, drag_mode=None, on_toggle=None,
                   stabilize_enabled=None, stabilize_level=None, head_lock_mode=None,
                   max_drag_cap=None, stabilize_hotkey_vk=None, stabilize_hotkey_name=None,
-                  on_stab_toggle=None):
+                  on_stab_toggle=None, no_recoil_enabled=None, no_recoil_strength=None,
+                  no_recoil_focus=None, no_recoil_cap=None, no_recoil_hotkey_vk=None,
+                  no_recoil_hotkey_name=None, on_nr_toggle=None):
         with self._lock:
             if enabled is not None:
                 self.enabled = bool(enabled)
@@ -795,6 +866,20 @@ class AutoDragEngine:
                 self._on_toggle = on_toggle
             if on_stab_toggle is not None:
                 self._on_stab_toggle = on_stab_toggle
+            if no_recoil_enabled is not None:
+                self.no_recoil_enabled = bool(no_recoil_enabled)
+            if no_recoil_strength is not None:
+                self.no_recoil_strength = max(1, min(10, int(no_recoil_strength)))
+            if no_recoil_focus in ("head_only", "spray_control"):
+                self.no_recoil_focus = no_recoil_focus
+            if no_recoil_cap is not None:
+                self.no_recoil_cap = max(60, min(220, int(no_recoil_cap)))
+            if no_recoil_hotkey_vk is not None:
+                self.no_recoil_hotkey_vk = max(1, min(254, int(no_recoil_hotkey_vk)))
+            if no_recoil_hotkey_name is not None:
+                self.no_recoil_hotkey_name = str(no_recoil_hotkey_name)[:20] or "F10"
+            if on_nr_toggle is not None:
+                self._on_nr_toggle = on_nr_toggle
 
     def snapshot(self) -> dict:
         with self._lock:
@@ -804,7 +889,13 @@ class AutoDragEngine:
                     "stabilize_enabled": self.stabilize_enabled, "stabilize_level": self.stabilize_level,
                     "head_lock_mode": self.head_lock_mode, "max_drag_cap": self.max_drag_cap,
                     "stabilize_hotkey_vk": self.stabilize_hotkey_vk,
-                    "stabilize_hotkey_name": self.stabilize_hotkey_name}
+                    "stabilize_hotkey_name": self.stabilize_hotkey_name,
+                    "no_recoil_enabled": self.no_recoil_enabled,
+                    "no_recoil_strength": self.no_recoil_strength,
+                    "no_recoil_focus": self.no_recoil_focus,
+                    "no_recoil_cap": self.no_recoil_cap,
+                    "no_recoil_hotkey_vk": self.no_recoil_hotkey_vk,
+                    "no_recoil_hotkey_name": self.no_recoil_hotkey_name}
 
     def stop(self):
         self._stop.set()
@@ -855,83 +946,123 @@ class AutoDragEngine:
         total_dy_up = 0
 
         while not self._stop.is_set():
-            with self._lock:
-                hk = self.hotkey_vk
-                en = self.enabled
-                px = self.drag_px
-                iv = self.interval_ms
-                only_emu = self.only_emulator
-                mode = self.drag_mode
-                stab_en = self.stabilize_enabled
-                stab_lvl = self.stabilize_level
-                stab_mode = self.head_lock_mode
-                drag_cap = self.max_drag_cap
-                stab_hk = self.stabilize_hotkey_vk
-                cb = self._on_toggle
-                stab_cb = self._on_stab_toggle
-
-            hk_down = bool(u32.GetAsyncKeyState(hk) & 0x8000) if hk else False
-            if hk_down and not self._prev_hk:
+            try:
+                if not self._is_allowed():
+                    self._stop.wait(0.25)
+                    continue
                 with self._lock:
-                    self.enabled = not self.enabled
+                    hk = self.hotkey_vk
                     en = self.enabled
-                _play_toggle_sound(en)
-                if cb:
-                    try:
-                        cb(en)
-                    except Exception:  # noqa: BLE001
-                        pass
-            self._prev_hk = hk_down
-
-            stab_hk_down = bool(u32.GetAsyncKeyState(stab_hk) & 0x8000) if stab_hk else False
-            if stab_hk_down and not self._prev_stab_hk:
-                with self._lock:
-                    self.stabilize_enabled = not self.stabilize_enabled
+                    px = self.drag_px
+                    iv = self.interval_ms
+                    only_emu = self.only_emulator
+                    mode = self.drag_mode
                     stab_en = self.stabilize_enabled
-                _play_toggle_sound(stab_en)
-                if stab_cb:
-                    try:
-                        stab_cb(stab_en)
-                    except Exception:  # noqa: BLE001
-                        pass
-            self._prev_stab_hk = stab_hk_down
+                    stab_lvl = self.stabilize_level
+                    stab_mode = self.head_lock_mode
+                    drag_cap = self.max_drag_cap
+                    stab_hk = self.stabilize_hotkey_vk
+                    nr_en = self.no_recoil_enabled
+                    nr_str = self.no_recoil_strength
+                    nr_focus = self.no_recoil_focus
+                    nr_cap = self.no_recoil_cap
+                    nr_hk = self.no_recoil_hotkey_vk
+                    cb = self._on_toggle
+                    stab_cb = self._on_stab_toggle
+                    nr_cb = self._on_nr_toggle
 
-            lmb_down = bool(u32.GetAsyncKeyState(0x01) & 0x8000)  # VK_LBUTTON
-            now = time.monotonic()
-            if lmb_down and not prev_lmb:
-                shot_count = 1 if (now - last_release > 1.2) else (shot_count + 1)
-                press_start = now
-                total_dy_up = 0
-            elif not lmb_down and prev_lmb:
-                last_release = now
-                total_dy_up = 0
-            prev_lmb = lmb_down
+                hk_down = bool(u32.GetAsyncKeyState(hk) & 0x8000) if hk else False
+                if hk_down and not self._prev_hk:
+                    with self._lock:
+                        self.enabled = not self.enabled
+                        en = self.enabled
+                    _play_toggle_sound(en)
+                    if cb:
+                        try:
+                            cb(en)
+                        except Exception:  # noqa: BLE001
+                            pass
+                self._prev_hk = hk_down
 
-            if (en or stab_en) and lmb_down:
-                if not only_emu or self._is_emu_foreground(u32):
-                    dy = 0
-                    if en:
-                        should_drag = (mode == "instant") or (shot_count >= 2) or ((now - press_start) >= 0.14)
-                        if should_drag:
-                            dy -= px
-                    if stab_en:
-                        if stab_mode == "spray":
-                            dy -= max(1, stab_lvl // 3)
-                        elif (now - press_start) <= 0.12:
-                            dy -= max(1, stab_lvl // 4)
-                        if total_dy_up >= drag_cap:
-                            dy = 0  # anti-overdrag: tahan agar tidak tembus atas kepala
-                    if dy != 0:
-                        if stab_en and total_dy_up + (-dy) > drag_cap:
-                            dy = -(max(0, drag_cap - total_dy_up))
+                stab_hk_down = bool(u32.GetAsyncKeyState(stab_hk) & 0x8000) if stab_hk else False
+                if stab_hk_down and not self._prev_stab_hk:
+                    with self._lock:
+                        self.stabilize_enabled = not self.stabilize_enabled
+                        stab_en = self.stabilize_enabled
+                    _play_toggle_sound(stab_en)
+                    if stab_cb:
+                        try:
+                            stab_cb(stab_en)
+                        except Exception:  # noqa: BLE001
+                            pass
+                self._prev_stab_hk = stab_hk_down
+
+                nr_hk_down = bool(u32.GetAsyncKeyState(nr_hk) & 0x8000) if nr_hk else False
+                if nr_hk_down and not self._prev_nr_hk:
+                    with self._lock:
+                        self.no_recoil_enabled = not self.no_recoil_enabled
+                        nr_en = self.no_recoil_enabled
+                    _play_toggle_sound(nr_en)
+                    if nr_cb:
+                        try:
+                            nr_cb(nr_en)
+                        except Exception:  # noqa: BLE001
+                            pass
+                self._prev_nr_hk = nr_hk_down
+
+                lmb_down = bool(u32.GetAsyncKeyState(0x01) & 0x8000)  # VK_LBUTTON
+                now = time.monotonic()
+                if lmb_down and not prev_lmb:
+                    shot_count = 1 if (now - last_release > 1.2) else (shot_count + 1)
+                    press_start = now
+                    total_dy_up = 0
+                elif not lmb_down and prev_lmb:
+                    last_release = now
+                    total_dy_up = 0
+                prev_lmb = lmb_down
+
+                if (en or stab_en or nr_en) and lmb_down:
+                    if not only_emu or self._is_emu_foreground(u32):
+                        dy = 0
+                        active_cap = drag_cap
+                        if nr_en:
+                            active_cap = min(active_cap, nr_cap) if stab_en else nr_cap
+                        if en:
+                            should_drag = (mode == "instant") or (shot_count >= 2) or ((now - press_start) >= 0.14)
+                            if should_drag:
+                                dy -= px
+                        if stab_en:
+                            if stab_mode == "spray":
+                                dy -= max(1, stab_lvl // 3)
+                            elif (now - press_start) <= 0.12:
+                                dy -= max(1, stab_lvl // 4)
+                        if nr_en:
+                            elapsed = now - press_start
+                            if nr_focus == "head_only":
+                                # Fokus presisi legit ke area kepala saat tembakan awal lalu tahan agar tidak tembus atas kepala
+                                if elapsed <= 0.10:
+                                    dy -= max(1, (nr_str + 1) // 3)
+                            else:
+                                # Spray control halus untuk SMG/AR agar sebaran rapat di area kepala
+                                if elapsed <= 0.24:
+                                    dy -= max(1, nr_str // 3)
+                                else:
+                                    dy -= max(1, nr_str // 5)
+                        if (stab_en or nr_en) and total_dy_up >= active_cap:
+                            dy = 0  # anti-overdrag: kunci presisi di area head agar tidak lewat atas kepala
                         if dy != 0:
-                            inp.mi.dx = 0
-                            inp.mi.dy = dy
-                            u32.SendInput(1, ctypes.byref(inp), inp_size)
-                            total_dy_up += max(0, -dy)
-                self._stop.wait(iv / 1000.0)
-            else:
-                self._stop.wait(0.012)
+                            if (stab_en or nr_en) and total_dy_up + (-dy) > active_cap:
+                                dy = -(max(0, active_cap - total_dy_up))
+                            if dy != 0:
+                                inp.mi.dx = 0
+                                inp.mi.dy = dy
+                                u32.SendInput(1, ctypes.byref(inp), inp_size)
+                                total_dy_up += max(0, -dy)
+                    self._stop.wait(iv / 1000.0)
+                else:
+                    self._stop.wait(0.012)
+            except Exception:  # noqa: BLE001
+                self._stop.wait(0.05)
 
 
 # ============================================================================
@@ -1009,8 +1140,14 @@ MODULES = [
      "desc": "Penjadwalan VRAM oleh GPU (WDDM 2.7+). Hanya ditawarkan untuk GPU yang mendukung: "
              "NVIDIA GTX 10xx+/RTX, AMD RX 5000+, Intel Arc. Perlu restart PC."},
     {"id": "gpu_pref_emulator", "category": "gpu", "type": "toggle", "admin": False, "restart": False,
-     "title": "Emulator ke GPU Performa Tinggi (Dual-GPU)",
-     "desc": "Khusus laptop Optimus / hybrid: preferensi grafis Windows untuk HD-Player.exe diset ke GPU diskrit."},
+     "title": "Emulator ke GPU Performa Tinggi (Semua PC / Laptop)",
+     "desc": "Mengunci preferensi grafis Windows (GpuPreference=2 High Performance) untuk HD-Player.exe di semua perangkat: No-GPU/iGPU Intel, AMD Ryzen APU, GTX, maupun RTX."},
+    {"id": "ff_smooth_frame", "category": "gpu", "type": "toggle", "admin": True, "restart": False,
+     "title": "Free Fire Smooth Frame Pacing & Anti-Stutter (Universal)",
+     "desc": "Optimasi anti patah-patah, anti kaku, dan anti delay untuk semua spek (tanpa GPU / iGPU / Ryzen / GTX / RTX): matikan DWM MPO stutter, Fullscreen Optimizations lag, dan latensi UI."},
+    {"id": "cpu_anti_stutter", "category": "netos", "type": "toggle", "admin": False, "restart": False,
+     "title": "CPU Unpark & Stabilizer Core (Intel & AMD Ryzen)",
+     "desc": "Menjaga seluruh core CPU tetap aktif (CPMINCORES=100) agar gameplay Free Fire di emulator tetap mulus tanpa stutter/kaku pada CPU Ryzen, Intel iGPU, GTX, maupun RTX."},
     {"id": "mouse_raw", "category": "input", "type": "toggle", "admin": False, "restart": False,
      "title": "Matikan Mouse Acceleration (Enhance Pointer Precision)",
      "desc": "Gerakan mouse 1:1 tanpa kurva akselerasi. Langsung aktif via SystemParametersInfoW, tanpa restart."},
@@ -1067,8 +1204,8 @@ MODULES = [
              "yang memberatkan Disk C. File yang sedang dipakai dilewati otomatis."},
 ]
 MODULE_INDEX = {m["id"]: m for m in MODULES}
-OPTIMIZE_ALL_ORDER = ["gpu_profile", "gpu_hags", "gpu_pref_emulator", "mouse_raw", "aim_curve",
-                      "keyboard_response", "reg_input_queue", "power_perf", "timer_res",
+OPTIMIZE_ALL_ORDER = ["gpu_profile", "gpu_hags", "gpu_pref_emulator", "ff_smooth_frame", "mouse_raw", "aim_curve",
+                      "keyboard_response", "reg_input_queue", "power_perf", "cpu_anti_stutter", "timer_res",
                       "reg_priority_sep", "reg_games_sched", "net_throttle", "net_nagle",
                       "emu_priority", "emu_highfps", "emu_uncap", "temp_clean"]
 
@@ -1077,6 +1214,13 @@ LINEAR_MOUSE_X = bytes.fromhex(
 )
 LINEAR_MOUSE_Y = bytes.fromhex(
     "0000000000000000" "fd11010000000000" "0024040000000000" "00fc120000000000" "00c0bb0100000000"
+)
+# Kurva Natural Smooth Damped (peredam jitter mikro untuk kontrol head-only & spray natural)
+NATURAL_MOUSE_X = bytes.fromhex(
+    "0000000000000000" "c0cc0c0000000000" "8099190000000000" "4066260000000000" "0033330000000000"
+)
+NATURAL_MOUSE_Y = bytes.fromhex(
+    "0000000000000000" "0000380000000000" "0000700000000000" "0000a80000000000" "0000e00000000000"
 )
 
 STATIC_REG_TWEAKS = {
@@ -1088,6 +1232,17 @@ STATIC_REG_TWEAKS = {
     ],
     "gpu_hags": [
         ("HKLM", r"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2, REG_DWORD),
+    ],
+    "ff_smooth_frame": [
+        ("HKLM", r"SOFTWARE\Microsoft\Windows\DWM", "OverlayTestMode", 5, REG_DWORD),
+        ("HKCU", r"System\GameConfigStore", "GameDVR_FSEBehaviorMode", 2, REG_DWORD),
+        ("HKCU", r"System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode", 1, REG_DWORD),
+        ("HKCU", r"System\GameConfigStore", "GameDVR_DXGIHonorFSEWindowsCompatible", 1, REG_DWORD),
+        ("HKCU", r"Control Panel\Desktop", "MenuShowDelay", "0", REG_SZ),
+        ("HKLM", r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games",
+         "Latency Sensitive", "True", REG_SZ),
+        ("HKLM", r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games",
+         "Clock Rate", 10000, REG_DWORD),
     ],
     "mouse_raw": [
         ("HKCU", MOUSE_KEY, "MouseSpeed", "0", REG_SZ),
@@ -1242,12 +1397,20 @@ GPU_VIRTUAL_HINTS = ("microsoft basic", "remote display", "remote desktop", "vir
 # ============================================================================
 class Ihsannx1API:
     def __init__(self, backup_dir: str | None = None, emulator_conf_paths=None,
-                 log_to_file: bool = True, start_monitor: bool = True):
+                 log_to_file: bool = True, start_monitor: bool = True, require_license: bool = True):
         self._lock = threading.RLock()
         self._log_lock = threading.Lock()
         self._hw_lock = threading.Lock()
+        self._mon_lock = threading.RLock()
+        self._lic_lock = threading.RLock()
         self._logs: list = []
         self._hw: dict = {}
+        self._power_cache = (0.0, "", "")
+        self._diskless_cache = None
+        self._require_license_flag = bool(require_license)
+        self._licensed = not self._require_license_flag
+        self._license_meta: dict = {}
+        self._hwid_cache: str | None = None
         self._backup_dir = os.path.abspath(backup_dir or DEFAULT_BACKUP_DIR)
         self._backup_file = os.path.join(self._backup_dir, "restore_point.json")
         self._emu_backup_dir = os.path.join(self._backup_dir, "emulator")
@@ -1269,9 +1432,10 @@ class Ihsannx1API:
         except OSError as e:
             self.add_log("Error", f"Folder backup tidak bisa dibuat ({e}). Tweak akan diblokir demi keamanan.", "error")
         self._state = self._load_state()
-        self._drag = AutoDragEngine(lambda: (self._monitor.get("emulator") or {}).get("pids") or [])
+        self._drag = AutoDragEngine(lambda: self._get_emu_pids(), is_allowed_fn=lambda: bool(self._licensed))
         dc = self._state.get("auto_drag") or {}
         sc = self._state.get("shot_stabilizer") or {}
+        nr = self._state.get("no_recoil") or {}
         self._drag.configure(
             enabled=bool(dc.get("enabled", False)),
             hotkey_vk=dc.get("hotkey_vk", 0x77),
@@ -1286,8 +1450,15 @@ class Ihsannx1API:
             max_drag_cap=sc.get("max_drag_cap", 120),
             stabilize_hotkey_vk=sc.get("stabilize_hotkey_vk", 0x78),
             stabilize_hotkey_name=sc.get("stabilize_hotkey_name", "F9"),
+            no_recoil_enabled=bool(nr.get("enabled", False)),
+            no_recoil_strength=nr.get("strength", 7),
+            no_recoil_focus=nr.get("focus_mode", "head_only"),
+            no_recoil_cap=nr.get("head_cap", 110),
+            no_recoil_hotkey_vk=nr.get("hotkey_vk", 0x79),
+            no_recoil_hotkey_name=nr.get("hotkey_name", "F10"),
             on_toggle=self._on_drag_hotkey_toggle,
             on_stab_toggle=self._on_stab_hotkey_toggle,
+            on_nr_toggle=self._on_nr_hotkey_toggle,
         )
         try:
             Native.set_dpi_awareness()
@@ -1304,6 +1475,322 @@ class Ihsannx1API:
         if start_monitor:
             threading.Thread(target=self._monitor_loop, name="ihx-monitor", daemon=True).start()
             threading.Thread(target=self._ping_loop, name="ihx-ping", daemon=True).start()
+
+    # ------------------------------------------------------------------ LICENSE SEAT (HWID LOCK)
+    def _license_guard(self):
+        if self._require_license_flag and not self._licensed:
+            return {"status": "error", "code": "license_required", "locked": True,
+                    "message": "Aplikasi terkunci. Silakan login menggunakan License Key yang valid terlebih dahulu."}
+        return None
+
+    def _license_file_path(self) -> str:
+        local_app = os.environ.get("LOCALAPPDATA") or ""
+        if local_app:
+            d = os.path.join(local_app, "IHSANNX1")
+            try:
+                os.makedirs(d, exist_ok=True)
+                return os.path.join(d, "license.json")
+            except OSError:
+                pass
+        return os.path.join(self._backup_dir, "license.json")
+
+    def _get_hwid(self) -> str:
+        """Menghasilkan Device ID (HWID) unik & konsisten dari kombinasi MachineGuid, Motherboard/BIOS, CPU, dan Serial Volume."""
+        if self._hwid_cache:
+            return self._hwid_cache
+        parts = []
+        if IS_WINDOWS and winreg is not None:
+            parts.append(str(reg_value("HKLM", r"SOFTWARE\Microsoft\Cryptography", "MachineGuid", "") or ""))
+            parts.append(str(reg_value("HKLM", r"SYSTEM\CurrentControlSet\Control\IDConfigDB\Hardware Profiles\0001", "HwProfileGuid", "") or ""))
+            parts.append(str(reg_value("HKLM", r"HARDWARE\DESCRIPTION\System\BIOS", "BaseBoardManufacturer", "") or ""))
+            parts.append(str(reg_value("HKLM", r"HARDWARE\DESCRIPTION\System\BIOS", "BaseBoardProduct", "") or ""))
+            parts.append(str(reg_value("HKLM", r"HARDWARE\DESCRIPTION\System\BIOS", "SystemProductName", "") or ""))
+            parts.append(str(reg_value("HKLM", r"HARDWARE\DESCRIPTION\System\BIOS", "BIOSVendor", "") or ""))
+            parts.append(str(reg_value("HKLM", r"HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", "") or ""))
+            try:
+                k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+                k32.GetVolumeInformationW.argtypes = [
+                    ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint32,
+                    ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint32),
+                    ctypes.POINTER(ctypes.c_uint32), ctypes.c_wchar_p, ctypes.c_uint32,
+                ]
+                k32.GetVolumeInformationW.restype = ctypes.c_int
+                vol_serial = ctypes.c_uint32(0)
+                sys_drive = (os.environ.get("SystemDrive", "C:") + "\\")
+                if k32.GetVolumeInformationW(sys_drive, None, 0, ctypes.byref(vol_serial), None, None, None, 0):
+                    parts.append(f"VOL:{vol_serial.value:08X}")
+            except Exception:  # noqa: BLE001
+                pass
+        if not any(parts):
+            parts.append(platform.node() or "UNKNOWN-HOST")
+            parts.append(platform.machine() or "x64")
+        raw = "|".join(p.strip().upper() for p in parts if p and p.strip())
+        digest = hashlib.sha256(raw.encode("utf-8", errors="ignore")).hexdigest().upper()
+        self._hwid_cache = f"IHX-{digest[:32]}"
+        return self._hwid_cache
+
+    @staticmethod
+    def _mask_license_key(key: str) -> str:
+        k = (key or "").strip()
+        if len(k) <= 8:
+            return "*" * len(k)
+        return f"{k[:4]}...{k[-4:]}"
+
+    def _read_saved_license(self) -> str:
+        for path in (self._license_file_path(), os.path.join(self._backup_dir, "license.json")):
+            try:
+                if os.path.isfile(path):
+                    with open(path, "r", encoding="utf-8") as f:
+                        d = json.load(f)
+                    if isinstance(d, dict) and isinstance(d.get("license_key"), str) and d["license_key"].strip():
+                        return d["license_key"].strip()
+            except (OSError, ValueError):
+                continue
+        return ""
+
+    def _write_saved_license(self, license_key: str, meta: dict | None = None) -> None:
+        payload = {
+            "license_key": license_key.strip(),
+            "device_id": self._get_hwid(),
+            "saved_at": _now_iso(),
+            "plan": (meta or {}).get("plan", ""),
+        }
+        p = self._license_file_path()
+        try:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            tmp = p + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=2)
+            os.replace(tmp, p)
+        except OSError:
+            pass
+
+    def _clear_saved_license(self) -> None:
+        for path in (self._license_file_path(), os.path.join(self._backup_dir, "license.json")):
+            try:
+                if os.path.isfile(path):
+                    os.remove(path)
+            except OSError:
+                pass
+
+    @staticmethod
+    def _licenseseat_request(action: str, license_key: str, device_id: str, extra_body: dict | None = None):
+        """Kirim POST request ke API LicenseSeat. Mengembalikan (http_status, parsed_json, error_kind)."""
+        safe_key = urllib.parse.quote(license_key.strip(), safe="")
+        url = f"{LICENSESEAT_API_BASE}/products/{LICENSESEAT_PRODUCT_SLUG}/licenses/{safe_key}/{action}"
+        body = {"device_id": device_id}
+        if extra_body:
+            body.update(extra_body)
+        data_bytes = json.dumps(body).encode("utf-8")
+        headers = {
+            "Authorization": f"Bearer {LICENSESEAT_API_KEY}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": f"{APP_NAME}/{APP_VERSION}",
+        }
+        req = urllib.request.Request(url, data=data_bytes, headers=headers, method="POST")
+        ctx = ssl.create_default_context()
+        try:
+            with urllib.request.urlopen(req, timeout=12, context=ctx) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                return resp.status, (json.loads(raw) if raw.strip() else {}), None
+        except urllib.error.HTTPError as e:
+            try:
+                raw = e.read().decode("utf-8", errors="replace")
+                parsed = json.loads(raw) if raw.strip() else {}
+            except Exception:  # noqa: BLE001
+                parsed = {}
+            return int(e.code), parsed, "http_error"
+        except (urllib.error.URLError, socket.timeout, TimeoutError, OSError):
+            return 0, {}, "offline"
+        except Exception as e:  # noqa: BLE001
+            return 0, {"error": {"code": "client_error", "message": str(e)}}, "offline"
+
+    @staticmethod
+    def _extract_lic_error(parsed: dict):
+        if not isinstance(parsed, dict):
+            return "", ""
+        err = parsed.get("error")
+        if isinstance(err, dict):
+            return str(err.get("code") or "").lower(), str(err.get("message") or "")
+        code = str(parsed.get("code") or parsed.get("reason") or "").lower()
+        msg = str(parsed.get("message") or parsed.get("error") or "")
+        return code, msg
+
+    @staticmethod
+    def _map_license_error(http_status: int, parsed: dict, err_kind: str | None) -> tuple[str, str]:
+        """Memetakan error LicenseSeat ke pesan Bahasa Indonesia yang jelas."""
+        if err_kind == "offline" or http_status == 0:
+            return "offline", "Gagal terhubung ke server. Pastikan koneksi internet aktif."
+        code, raw_msg = Ihsannx1API._extract_lic_error(parsed)
+        low_msg = (raw_msg or "").lower()
+        combined = f"{code} {low_msg}"
+
+        if any(k in combined for k in (
+            "seat_limit", "seat limit", "max_activation", "device_limit", "activation_limit",
+            "limit_reached", "limit_exceeded", "another device", "maximum number", "no seats", "seats_exhausted"
+        )):
+            return "seat_limit", "Lisensi sudah terikat di perangkat lain. Hubungi admin untuk reset perangkat."
+
+        if any(k in combined for k in (
+            "revoked", "expired", "suspended", "blocked", "disabled", "inactive", "banned", "canceled", "cancelled"
+        )):
+            return "revoked_or_expired", "Lisensi sudah tidak aktif atau diblokir."
+
+        if any(k in combined for k in ("device_not_activated", "activation_not_found", "not_activated", "deactivated")):
+            return "device_not_activated", "Perangkat belum teraktivasi atau HWID telah di-reset oleh admin. Silakan aktivasi ulang License Key."
+
+        if http_status == 404 or any(k in combined for k in ("not_found", "invalid_license", "invalid_key", "license_not_found")):
+            return "invalid_key", "License Key tidak valid."
+
+        if http_status in (401, 403):
+            return "unauthorized", "Lisensi sudah tidak aktif atau diblokir."
+
+        return (code or "error"), (raw_msg or f"Validasi lisensi gagal (HTTP {http_status}).")
+
+    def get_license_status(self):
+        with self._lic_lock:
+            saved = self._read_saved_license()
+            return {
+                "status": "ok",
+                "licensed": bool(self._licensed),
+                "required": bool(self._require_license_flag),
+                "hwid": self._get_hwid(),
+                "has_saved_key": bool(saved),
+                "saved_key_masked": self._mask_license_key(saved) if saved else "",
+                "meta": dict(self._license_meta),
+            }
+
+    def validate_saved_license(self):
+        """Wajib dipanggil setiap startup untuk memvalidasi online License Key tersimpan + HWID."""
+        with self._lic_lock:
+            hwid = self._get_hwid()
+            if not self._require_license_flag:
+                self._licensed = True
+                return {"status": "ok", "licensed": True, "hwid": hwid, "message": "Mode uji lokal."}
+            saved = self._read_saved_license()
+            if not saved:
+                self._licensed = False
+                return {
+                    "status": "locked",
+                    "licensed": False,
+                    "has_saved_key": False,
+                    "hwid": hwid,
+                    "code": "no_license",
+                    "message": "Silakan masukkan License Key untuk mengaktifkan aplikasi.",
+                }
+            code_http, data, err_kind = self._licenseseat_request("validate", saved, hwid)
+            is_valid = (
+                err_kind is None
+                and 200 <= code_http < 300
+                and isinstance(data, dict)
+                and (data.get("valid") is True or str(data.get("status") or "").lower() == "active")
+            )
+            if is_valid:
+                lic_obj = data.get("license") if isinstance(data.get("license"), dict) else {}
+                lic_status = str(lic_obj.get("status") or data.get("status") or "active").lower()
+                if lic_status in ("revoked", "expired", "suspended", "blocked", "inactive"):
+                    self._licensed = False
+                    return {
+                        "status": "locked", "licensed": False, "has_saved_key": True,
+                        "saved_key_masked": self._mask_license_key(saved), "hwid": hwid,
+                        "code": "revoked_or_expired", "message": "Lisensi sudah tidak aktif atau diblokir.",
+                    }
+                self._licensed = True
+                self._license_meta = {
+                    "key_masked": self._mask_license_key(saved),
+                    "plan": str(lic_obj.get("plan_key") or lic_obj.get("mode") or "Pro"),
+                    "status": lic_status,
+                    "validated_at": _now_iso(),
+                }
+                self.add_log("Lisensi", f"Validasi online berhasil ({self._license_meta['key_masked']}).", "ok")
+                return {
+                    "status": "ok",
+                    "licensed": True,
+                    "has_saved_key": True,
+                    "saved_key_masked": self._mask_license_key(saved),
+                    "hwid": hwid,
+                    "meta": dict(self._license_meta),
+                    "message": "Lisensi valid dan aktif.",
+                }
+
+            self._licensed = False
+            err_code, msg = self._map_license_error(code_http, data, err_kind)
+            self.add_log("Lisensi", f"Validasi gagal ({err_code}): {msg}", "warn")
+            return {
+                "status": "locked",
+                "licensed": False,
+                "has_saved_key": True,
+                "saved_key_masked": self._mask_license_key(saved),
+                "hwid": hwid,
+                "code": err_code,
+                "message": msg,
+            }
+
+    def activate_license(self, license_key):
+        """Aktivasi License Key baru ke server LicenseSeat dengan HWID perangkat ini."""
+        with self._lic_lock:
+            key = str(license_key or "").strip()
+            hwid = self._get_hwid()
+            if not key or len(key) < 4:
+                return {"status": "error", "licensed": False, "hwid": hwid, "code": "empty",
+                        "message": "Masukkan License Key terlebih dahulu."}
+            code_http, data, err_kind = self._licenseseat_request(
+                "activate", key, hwid,
+                extra_body={"device_name": platform.node() or "Windows-PC"}
+            )
+            if err_kind is None and 200 <= code_http < 300:
+                lic_obj = data.get("license") if isinstance(data.get("license"), dict) else {}
+                meta = {
+                    "key_masked": self._mask_license_key(key),
+                    "plan": str(lic_obj.get("plan_key") or lic_obj.get("mode") or "Pro"),
+                    "status": str(lic_obj.get("status") or "active"),
+                    "validated_at": _now_iso(),
+                }
+                self._write_saved_license(key, meta)
+                self._licensed = True
+                self._license_meta = meta
+                self.add_log("Lisensi", f"Aktivasi berhasil ({meta['key_masked']}).", "ok")
+                return {
+                    "status": "ok", "licensed": True, "hwid": hwid, "meta": meta,
+                    "message": "Aktivasi berhasil! Selamat datang di IHSANNX1XVELZZXD.",
+                }
+
+            # Jika perangkat ini ternyata sudah pernah teraktivasi dengan key yang sama -> verifikasi lewat /validate
+            raw_code, raw_msg = self._extract_lic_error(data)
+            if err_kind != "offline" and any(k in f"{raw_code} {raw_msg.lower()}" for k in ("already_activated", "already active", "duplicate")):
+                v_http, v_data, v_err = self._licenseseat_request("validate", key, hwid)
+                if v_err is None and 200 <= v_http < 300 and isinstance(v_data, dict) and v_data.get("valid") is True:
+                    lic_obj = v_data.get("license") if isinstance(v_data.get("license"), dict) else {}
+                    meta = {
+                        "key_masked": self._mask_license_key(key),
+                        "plan": str(lic_obj.get("plan_key") or lic_obj.get("mode") or "Pro"),
+                        "status": str(lic_obj.get("status") or "active"),
+                        "validated_at": _now_iso(),
+                    }
+                    self._write_saved_license(key, meta)
+                    self._licensed = True
+                    self._license_meta = meta
+                    self.add_log("Lisensi", f"Login berhasil pada perangkat terikat ({meta['key_masked']}).", "ok")
+                    return {
+                        "status": "ok", "licensed": True, "hwid": hwid, "meta": meta,
+                        "message": "Login berhasil! Perangkat terverifikasi.",
+                    }
+
+            self._licensed = False
+            err_code, msg = self._map_license_error(code_http, data, err_kind)
+            self.add_log("Lisensi", f"Aktivasi ditolak ({err_code}): {msg}", "error")
+            return {
+                "status": "error", "licensed": False, "hwid": hwid, "code": err_code, "message": msg,
+            }
+
+    def logout_license(self):
+        with self._lic_lock:
+            self._clear_saved_license()
+            self._licensed = not self._require_license_flag
+            self._license_meta = {}
+            self.add_log("Lisensi", "Sesi lisensi lokal dihapus. Aplikasi dikunci kembali.", "info")
+            return {"status": "ok", "licensed": self._licensed, "message": "Berhasil keluar. Silakan masukkan License Key baru."}
 
     # ------------------------------------------------------------------ LOG
     def add_log(self, category, message, level="info"):
@@ -1428,7 +1915,7 @@ class Ihsannx1API:
               "Get-CimInstance -ClassName Win32_VideoController | "
               "Select-Object Name,AdapterCompatibility,PNPDeviceID,DriverVersion,AdapterRAM | ConvertTo-Json -Compress")
         ok, out, err = run_cmd(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps],
-                               timeout=20, encoding="utf-8")
+                               timeout=8, encoding="utf-8")
         if not ok or not out.strip():
             raise RuntimeError(err.strip() or "PowerShell/CIM tidak mengembalikan data")
         data = json.loads(out.strip().lstrip("\ufeff"))
@@ -1659,12 +2146,19 @@ class Ihsannx1API:
                 "exe": None, "priority": None, "priority_name": "-", "cpu_percent": 0.0, "mem_mb": 0.0,
                 "installed": [], "conf_paths": [], "family": ""}
 
+    def _get_emu_pids(self) -> list:
+        with self._mon_lock:
+            return list((self._monitor.get("emulator") or {}).get("pids") or [])
+
     def _monitor_loop(self):
         last_emu = 0.0
         while not self._stop.is_set():
             try:
-                self._monitor["cpu"] = float(psutil.cpu_percent(None))
-                self._monitor["per_core"] = [float(x) for x in psutil.cpu_percent(None, percpu=True)]
+                cpu = float(psutil.cpu_percent(None))
+                per_core = [float(x) for x in psutil.cpu_percent(None, percpu=True)]
+                with self._mon_lock:
+                    self._monitor["cpu"] = cpu
+                    self._monitor["per_core"] = per_core
             except Exception:  # noqa: BLE001
                 pass
             try:
@@ -1677,21 +2171,67 @@ class Ihsannx1API:
                 last_emu = time.time()
             self._stop.wait(1.0)
 
+    @staticmethod
+    def _has_network_link() -> bool:
+        """Cek cepat lokal apakah ada adapter jaringan aktif (bukan loopback/APIPA) tanpa mengirim paket."""
+        try:
+            stats = psutil.net_if_stats()
+            addrs = psutil.net_if_addrs()
+            for name, st in stats.items():
+                if not st.isup:
+                    continue
+                low = name.lower()
+                if "loopback" in low:
+                    continue
+                for a in addrs.get(name, ()):
+                    if a.family == socket.AF_INET:
+                        ip = a.address or ""
+                        if ip and not ip.startswith(("127.", "169.254.", "0.")):
+                            return True
+            return False
+        except Exception:  # noqa: BLE001
+            return True
+
     def _ping_loop(self):
+        offline_logged = False
         while not self._stop.is_set():
-            ms, host = self._measure_latency()
-            self._monitor.update(ping_ms=ms, ping_host=host, ping_ok=ms is not None)
-            self._stop.wait(3.0)
+            try:
+                if not self._has_network_link():
+                    ms, host = None, ""
+                else:
+                    ms, host = self._measure_latency(self._stop)
+                with self._mon_lock:
+                    self._monitor["ping_ms"] = ms
+                    self._monitor["ping_host"] = host
+                    self._monitor["ping_ok"] = ms is not None
+                if ms is None:
+                    if not offline_logged:
+                        offline_logged = True
+                        self.add_log("Jaringan", "Koneksi jaringan/router terputus - mode offline aman aktif.", "warn")
+                    self._stop.wait(8.0)
+                else:
+                    if offline_logged:
+                        offline_logged = False
+                        self.add_log("Jaringan", f"Koneksi jaringan pulih ({ms} ms via {host}).", "ok")
+                    self._stop.wait(3.0)
+            except Exception:  # noqa: BLE001
+                with self._mon_lock:
+                    self._monitor["ping_ms"] = None
+                    self._monitor["ping_host"] = ""
+                    self._monitor["ping_ok"] = False
+                self._stop.wait(8.0)
 
     @staticmethod
-    def _measure_latency():
+    def _measure_latency(stop_event: threading.Event | None = None):
         for host, port in (("1.1.1.1", 443), ("8.8.8.8", 53), ("208.67.222.222", 443)):
+            if stop_event is not None and stop_event.is_set():
+                return None, ""
             try:
                 t0 = time.perf_counter()
-                with socket.create_connection((host, port), timeout=1.5):
+                with socket.create_connection((host, port), timeout=1.2):
                     pass
                 return round((time.perf_counter() - t0) * 1000, 1), f"{host}:{port}"
-            except OSError:
+            except Exception:  # noqa: BLE001
                 continue
         return None, ""
 
@@ -1714,19 +2254,25 @@ class Ihsannx1API:
                 uptime_s = 0
             hw = self._hardware(trigger=False)
             binfo = self._backup_brief()
+            with self._mon_lock:
+                mon_cpu = round(self._monitor["cpu"], 1)
+                mon_cores = list(self._monitor["per_core"])
+                mon_emu = dict(self._monitor["emulator"])
+                mon_ping_ms = self._monitor["ping_ms"]
+                mon_ping_host = self._monitor["ping_host"]
             return {
                 "status": "ok",
-                "cpu_percent": round(self._monitor["cpu"], 1),
-                "cpu_per_core": self._monitor["per_core"],
+                "cpu_percent": mon_cpu,
+                "cpu_per_core": mon_cores,
                 "cpu_freq_mhz": freq,
                 "ram_used_gb": round(vm.used / 1024 ** 3, 1),
                 "ram_total_gb": round(vm.total / 1024 ** 3, 1),
                 "ram_available_gb": round(vm.available / 1024 ** 3, 1),
                 "ram_percent": round(vm.percent, 1),
                 "hardware": hw,
-                "emulator": self._monitor["emulator"],
-                "ping_ms": self._monitor["ping_ms"],
-                "ping_host": self._monitor["ping_host"],
+                "emulator": mon_emu,
+                "ping_ms": mon_ping_ms,
+                "ping_host": mon_ping_host,
                 "timer_ms": timer_ms,
                 "timer_held": self._timer_held,
                 "uptime_s": uptime_s,
@@ -1931,6 +2477,9 @@ class Ihsannx1API:
         return "ok", msg
 
     def launch_emulator_boosted(self):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             emu = self._scan_emulator(force=True)
             if emu["running"]:
@@ -1954,10 +2503,180 @@ class Ihsannx1API:
             self.add_log("Error", f"Gagal meluncurkan emulator: {e}", "error")
             return {"status": "error", "message": str(e)}
 
+    @staticmethod
+    def _classify_mouse_brand(name: str, vid: str = "") -> str:
+        low = (name or "").lower()
+        vup = (vid or "").upper()
+        # Prioritas 1: cocokkan nama model/merek langsung dari USB descriptor (paling akurat, mis. HyperX di VID HP 03F0)
+        for prof in MOUSE_BRAND_PROFILES:
+            if any(h in low for h in prof["hints"]):
+                return prof["brand"]
+        # Prioritas 2: cocokkan USB Vendor ID (VID)
+        if vup:
+            for prof in MOUSE_BRAND_PROFILES:
+                if vup in prof["vids"]:
+                    return prof["brand"]
+        return "GENERIC"
+
+    def _detect_connected_mice(self) -> list:
+        """Membaca mouse fisik yang BENAR-BENAR sedang terhubung saat ini via mouhid\\Enum + cfgmgr32 USB Product String."""
+        if not IS_WINDOWS or winreg is None:
+            return []
+        mice = []
+        try:
+            class _GUID(ctypes.Structure):
+                _fields_ = [("Data1", ctypes.c_uint32), ("Data2", ctypes.c_uint16),
+                            ("Data3", ctypes.c_uint16), ("Data4", ctypes.c_ubyte * 8)]
+
+            class _DEVPROPKEY(ctypes.Structure):
+                _fields_ = [("fmtid", _GUID), ("pid", ctypes.c_uint32)]
+
+            pk_bus = _DEVPROPKEY(
+                _GUID(0x540b947e, 0x8b40, 0x45bc, (ctypes.c_ubyte * 8)(0xa8, 0xa2, 0x6a, 0x0b, 0x89, 0x4c, 0xbd, 0xa2)), 4
+            )
+            pk_par = _DEVPROPKEY(
+                _GUID(0x4340a6c5, 0x93fa, 0x4706, (ctypes.c_ubyte * 8)(0x97, 0x2c, 0x7b, 0x64, 0x80, 0x08, 0xa5, 0xa7)), 8
+            )
+            cfg = ctypes.WinDLL("cfgmgr32", use_last_error=True)
+            cfg.CM_Locate_DevNodeW.argtypes = [ctypes.POINTER(ctypes.c_uint32), ctypes.c_wchar_p, ctypes.c_uint32]
+            cfg.CM_Locate_DevNodeW.restype = ctypes.c_uint32
+            cfg.CM_Get_DevNode_PropertyW.argtypes = [
+                ctypes.c_uint32, ctypes.POINTER(_DEVPROPKEY), ctypes.POINTER(ctypes.c_uint32),
+                ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint32,
+            ]
+            cfg.CM_Get_DevNode_PropertyW.restype = ctypes.c_uint32
+
+            def _dev_prop(inst_id: str, key) -> str:
+                if not inst_id:
+                    return ""
+                dn = ctypes.c_uint32(0)
+                if cfg.CM_Locate_DevNodeW(ctypes.byref(dn), inst_id, 0) != 0:
+                    return ""
+                pt = ctypes.c_uint32(0)
+                sz = ctypes.c_uint32(0)
+                cfg.CM_Get_DevNode_PropertyW(dn, ctypes.byref(key), ctypes.byref(pt), None, ctypes.byref(sz), 0)
+                if sz.value == 0 or sz.value > 2048:
+                    return ""
+                buf = ctypes.create_unicode_buffer(sz.value // 2 + 1)
+                if cfg.CM_Get_DevNode_PropertyW(dn, ctypes.byref(key), ctypes.byref(pt), buf, ctypes.byref(sz), 0) != 0:
+                    return ""
+                return buf.value.strip()
+
+            seen_insts = set()
+            for svc in ("mouhid", "mouclass", "i8042prt"):
+                try:
+                    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, rf"SYSTEM\CurrentControlSet\Services\{svc}\Enum",
+                                        0, winreg.KEY_READ | _WOW64) as k:
+                        cnt = int(winreg.QueryValueEx(k, "Count")[0] or 0)
+                        for idx in range(cnt):
+                            try:
+                                inst = str(winreg.QueryValueEx(k, str(idx))[0] or "").strip()
+                            except OSError:
+                                continue
+                            if not inst or inst.upper() in seen_insts:
+                                continue
+                            seen_insts.add(inst.upper())
+                            p1 = _dev_prop(inst, pk_par)
+                            p2 = _dev_prop(p1, pk_par) if p1 else ""
+                            name = (_dev_prop(inst, pk_bus) or _dev_prop(p1, pk_bus) or _dev_prop(p2, pk_bus) or "").strip()
+                            if not name:
+                                raw_desc = str(reg_value("HKLM", r"SYSTEM\CurrentControlSet\Enum\\" + inst, "FriendlyName")
+                                               or reg_value("HKLM", r"SYSTEM\CurrentControlSet\Enum\\" + inst, "DeviceDesc") or "")
+                                name = raw_desc.split(";")[-1].strip() if raw_desc else "USB HID Mouse"
+                            m = re.search(r"VID_([0-9A-Fa-f]{4})&PID_([0-9A-Fa-f]{4})", inst)
+                            vid, pid = (m.group(1).upper(), m.group(2).upper()) if m else ("", "")
+                            brand = self._classify_mouse_brand(name, vid)
+                            low_n = name.lower()
+                            # Keyboard gaming/touchpad kadang mendaftarkan HID mouse virtual — beri skor lebih rendah dari mouse asli
+                            is_non_mouse_hid = any(w in low_n for w in ("keyboard", "kbd", "keypad", "touchpad", "trackpad", "virtual", "remote", "tablet", "wacom", "pen "))
+                            score = (0 if is_non_mouse_hid else 100) + (20 if brand != "GENERIC" else 0) + (10 if vid else 0)
+                            mice.append({
+                                "name": name,
+                                "brand": brand,
+                                "vid": vid,
+                                "pid": pid,
+                                "instance": inst,
+                                "is_non_mouse_hid": is_non_mouse_hid,
+                                "score": score,
+                            })
+                except OSError:
+                    continue
+        except Exception:  # noqa: BLE001
+            pass
+
+        # Dedup berdasarkan (name, vid, pid) & urutkan mouse fisik utama di paling atas
+        dedup = []
+        seen = set()
+        for m in sorted(mice, key=lambda x: x["score"], reverse=True):
+            key = (m["name"].lower(), m["vid"], m["pid"])
+            if key in seen:
+                continue
+            seen.add(key)
+            dedup.append(m)
+        return dedup
+
+    def _detect_mouse_software(self, connected_mice: list | None = None) -> list:
+        """HANYA mendeteksi software mouse yang SEDANG AKTIF berjalan DAN cocok dengan mouse yang sedang terhubung."""
+        mice = connected_mice if connected_mice is not None else self._detect_connected_mice()
+        primary_mice = [m for m in mice if not m.get("is_non_mouse_hid")] or mice
+        connected_brands = {m.get("brand", "GENERIC") for m in primary_mice}
+
+        running_names = set()
+        try:
+            for p in psutil.process_iter(["name"]):
+                n = (p.info.get("name") or "").lower()
+                if n:
+                    running_names.add(n)
+        except Exception:  # noqa: BLE001
+            pass
+
+        found = []
+        for prof in MOUSE_BRAND_PROFILES:
+            if not prof["procs"]:
+                continue
+            # WAJIB cocok dengan merek mouse yang sedang terhubung saat ini (jangan deteksi folder/proses merek lain!)
+            if prof["brand"] not in connected_brands:
+                continue
+            if any(pr in running_names for pr in prof["procs"]):
+                found.append({"name": prof["sw_name"], "brand": prof["brand"], "running": True})
+        for label, procs in UNIVERSAL_MOUSE_SOFTWARE:
+            if any(pr in running_names for pr in procs):
+                found.append({"name": label, "brand": "UNIVERSAL", "running": True})
+        return found
+
+    def _build_smooth_advice(self, gpu: dict, cpu: dict) -> dict:
+        v = (gpu.get("vendor") or "GENERIC").upper()
+        name = (gpu.get("name") or "").upper()
+        cpu_name = (cpu.get("name") or "").upper()
+        if not gpu.get("discrete") or v in ("INTEL", "GENERIC") or ("AMD" in v and not gpu.get("discrete")):
+            if "RYZEN" in cpu_name or v == "AMD":
+                tier = "AMD RYZEN / iGPU (TANPA GPU DISKRIT)"
+                advice = ("Fokus stabilisasi frame: aktifkan 'Free Fire Smooth Frame Pacing', 'CPU Unpark (Ryzen)', "
+                          "'Emulator High FPS & VSync Off', dan renderer OpenGL/DirectX sesuai stabilitas di BlueStacks.")
+            else:
+                tier = "NO-GPU / INTEL iGPU / STANDARD"
+                advice = ("Fokus anti-patah-patah & anti-kaku: aktifkan 'Free Fire Smooth Frame Pacing', "
+                          "'CPU Unpark & Stabilizer Core', 'Prioritas CPU HIGH', dan bersihkan RAM/Temp secara berkala.")
+        elif "RTX" in name:
+            tier = "NVIDIA RTX (HIGH PERFORMANCE)"
+            advice = ("Optimasi latensi ultra-rendah: aktifkan HAGS, 'Free Fire Smooth Frame Pacing' (DWM MPO Off), "
+                      "'FPS Uncap Engine', 'Timer Resolution 0.5 ms', dan 'Linear Aim Curve 1:1'.")
+        elif "GTX" in name or v == "NVIDIA":
+            tier = "NVIDIA GTX (BALANCED PERFORMANCE)"
+            advice = ("Fokus frame pacing stabil: aktifkan 'Free Fire Smooth Frame Pacing', 'CPU Unpark', "
+                      "'GPU Performa Tinggi untuk Emulator', dan 'Timer Resolution 0.5 ms' agar bebas stutter.")
+        else:
+            tier = f"{v} DISKRIT (GAMING)"
+            advice = ("Aktifkan 'Free Fire Smooth Frame Pacing', 'CPU Unpark', 'GPU Performa Tinggi', "
+                      "dan 'FPS Uncap Engine' untuk gameplay Free Fire halus tanpa delay.")
+        return {"tier": tier, "advice": advice}
+
     def get_emulator_profile(self):
         try:
             emu = self._scan_emulator(force=True)
             confs = []
+            primary_res = "-"
+            primary_dpi = "-"
             for path in self._conf_paths():
                 try:
                     inst = conf_parse(conf_read(path))
@@ -1966,14 +2685,110 @@ class Ihsannx1API:
                     continue
                 rows = []
                 for name, kv in sorted(inst.items()):
-                    rows.append({"instance": name, "dpi": kv.get("dpi", "-"),
-                                 "resolution": f"{kv.get('fb_width', '?')}x{kv.get('fb_height', '?')}",
+                    res_s = f"{kv.get('fb_width', '?')}x{kv.get('fb_height', '?')}"
+                    dpi_s = kv.get("dpi", "-")
+                    if primary_res == "-" and "?" not in res_s:
+                        primary_res = res_s
+                    if primary_dpi == "-" and dpi_s != "-":
+                        primary_dpi = dpi_s
+                    rows.append({"instance": name, "dpi": dpi_s,
+                                 "resolution": res_s,
                                  "max_fps": kv.get("max_fps", "-"), "high_fps": kv.get("enable_high_fps", "-"),
                                  "vsync": kv.get("enable_vsync", "-"), "cpus": kv.get("cpus", "-"),
                                  "ram": kv.get("ram", "-"), "graphics": kv.get("graphics_renderer", "-")})
                 confs.append({"path": path, "family": self._emu_family(path), "instances": rows})
+
+            connected_mice = self._detect_connected_mice()
+            real_mice = [m for m in connected_mice if not m.get("is_non_mouse_hid")]
+            primary_mouse = real_mice[0] if real_mice else (connected_mice[0] if connected_mice else None)
+            mouse_name = primary_mouse["name"] if primary_mouse else "Mouse USB / Standar"
+            mouse_brand = primary_mouse["brand"] if primary_mouse else "GENERIC"
+            mouse_vid_pid = (f"VID_{primary_mouse['vid']}:PID_{primary_mouse['pid']}"
+                             if primary_mouse and primary_mouse.get("vid") else "")
+
+            detected_sw = self._detect_mouse_software(connected_mice)
+            saved_prof = self._state.get("user_emu_profile") or {}
+            win_speed = 10
+            try:
+                win_speed = Native.get_mouse_speed()
+            except Exception:  # noqa: BLE001
+                pass
+            win_mult = WINDOWS_SENS_MULTIPLIER.get(win_speed, 1.0)
+
+            # Hanya pakai preferensi software mouse tersimpan jika user menyimpannya untuk mouse dengan merek yang sama
+            same_mouse_saved = (
+                bool(saved_prof.get("manual_override"))
+                and str(saved_prof.get("mouse_brand") or "") == mouse_brand
+            )
+            if same_mouse_saved:
+                uses_sw = bool(saved_prof.get("uses_mouse_software", False))
+                sw_name = str(saved_prof.get("mouse_software_name") or "") if uses_sw else ""
+            else:
+                uses_sw = bool(detected_sw)
+                sw_name = str(detected_sw[0]["name"]) if detected_sw else ""
+
+            mouse_dpi = int(saved_prof.get("mouse_dpi") or 800)
+            mouse_sw_dpi = int(saved_prof.get("mouse_software_dpi") or mouse_dpi) if uses_sw else 0
+            active_dpi = mouse_sw_dpi if (uses_sw and mouse_sw_dpi > 0) else mouse_dpi
+            edpi = int(round(active_dpi * win_mult))
+            gpu = self._hw.get("gpu") or self._hw_get("gpu", self._detect_gpu)
+            cpu = self._hw.get("cpu") or self._hw_get("cpu", self._detect_cpu)
+            smooth = self._build_smooth_advice(gpu, cpu)
+            user_profile = {
+                "emu_resolution": primary_res if primary_res != "-" else str(saved_prof.get("emu_resolution") or "-"),
+                "emu_dpi": primary_dpi if primary_dpi != "-" else str(saved_prof.get("emu_dpi") or "-"),
+                "connected_mouse_name": mouse_name,
+                "connected_mouse_brand": mouse_brand,
+                "connected_mouse_id": mouse_vid_pid,
+                "connected_mice": [{"name": m["name"], "brand": m["brand"], "vid": m["vid"], "pid": m["pid"]} for m in real_mice or connected_mice],
+                "mouse_dpi": mouse_dpi,
+                "uses_mouse_software": uses_sw,
+                "mouse_software_name": sw_name,
+                "mouse_software_dpi": mouse_sw_dpi,
+                "detected_mouse_software": detected_sw,
+                "windows_pointer_speed": win_speed,
+                "windows_multiplier": win_mult,
+                "effective_dpi": edpi,
+                "smooth_tier": smooth["tier"],
+                "smooth_advice": smooth["advice"],
+            }
             return {"status": "ok", "emulator": emu, "configs": confs,
-                    "boost_desired": bool(self._state.get("emu_priority"))}
+                    "boost_desired": bool(self._state.get("emu_priority")),
+                    "user_profile": user_profile}
+        except Exception as e:  # noqa: BLE001
+            return {"status": "error", "message": str(e)}
+
+    def save_user_emu_profile(self, mouse_dpi=800, uses_mouse_software=False,
+                              mouse_software_name="", mouse_software_dpi=0):
+        guard = self._license_guard()
+        if guard:
+            return guard
+        try:
+            mdpi = max(100, min(32000, int(mouse_dpi or 800)))
+            uses_sw = bool(uses_mouse_software)
+            sw_name = str(mouse_software_name or "").strip()[:60]
+            sw_dpi = max(100, min(32000, int(mouse_software_dpi or mdpi))) if uses_sw else 0
+            connected = self._detect_connected_mice()
+            real_m = [m for m in connected if not m.get("is_non_mouse_hid")]
+            primary = real_m[0] if real_m else (connected[0] if connected else None)
+            m_brand = primary["brand"] if primary else "GENERIC"
+            m_name = primary["name"] if primary else "Mouse USB"
+            self._state["user_emu_profile"] = {
+                "manual_override": True,
+                "mouse_brand": m_brand,
+                "mouse_name": m_name,
+                "mouse_dpi": mdpi,
+                "uses_mouse_software": uses_sw,
+                "mouse_software_name": sw_name if uses_sw else "",
+                "mouse_software_dpi": sw_dpi,
+            }
+            self._save_state()
+            sw_txt = f"Software Mouse: {sw_name or 'Aktif'} ({sw_dpi} DPI)" if uses_sw else "Tanpa Software Mouse (Bawaan Windows/Hardware)"
+            msg = f"Profil disimpan untuk {m_name} ({mdpi} DPI | {sw_txt})."
+            self.add_log("Profil Emulator", msg, "ok")
+            return {"status": "ok", "message": msg, "profile": self.get_emulator_profile().get("user_profile")}
+        except (TypeError, ValueError):
+            return {"status": "error", "message": "Nilai DPI Mouse tidak valid (masukkan angka 100 - 32000)."}
         except Exception as e:  # noqa: BLE001
             return {"status": "error", "message": str(e)}
 
@@ -1987,13 +2802,16 @@ class Ihsannx1API:
             if not isinstance(data, dict) or not isinstance(data.get("registry"), dict):
                 raise ValueError("struktur tidak valid")
             return data
-        except (ValueError, OSError) as e:
+        except ValueError as e:
             self.add_log("Backup", f"restore_point.json rusak ({e}) - diarsipkan & dibuat ulang.", "warn")
             self._archive_backup("corrupt")
             try:
                 os.remove(self._backup_file)
             except OSError:
                 pass
+            return None
+        except OSError as e:
+            self.add_log("Backup", f"restore_point.json sementara tidak bisa dibaca ({e}).", "warn")
             return None
 
     def _save_backup(self, data: dict):
@@ -2003,7 +2821,10 @@ class Ihsannx1API:
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
             f.flush()
-            os.fsync(f.fileno())
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
         os.replace(tmp, self._backup_file)
 
     def _archive_backup(self, reason: str):
@@ -2037,10 +2858,9 @@ class Ihsannx1API:
                     items.append(("HKLM", path, "TcpAckFrequency", 1, REG_DWORD))
                     items.append(("HKLM", path, "TCPNoDelay", 1, REG_DWORD))
             elif mid == "autostart_bg":
-                if getattr(sys, "frozen", False):
-                    cmd = f'"{sys.executable}" --background'
-                elif os.environ.get("IHSANNX1_APP_DIR"):
-                    cmd = f'"{os.path.join(BASE_DIR, "IHSANNX1XVELZZXD-1.5.0-win-x64.exe")}" --background'
+                exe_path = self._resolve_launcher_exe()
+                if exe_path:
+                    cmd = f'"{exe_path}" --background'
                 else:
                     cmd = f'"{sys.executable}" "{os.path.abspath(__file__)}" --background'
                 items.append(("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Run", APP_NAME, cmd, REG_SZ))
@@ -2049,10 +2869,75 @@ class Ihsannx1API:
         return items
 
     @staticmethod
+    def _resolve_launcher_exe() -> str | None:
+        if getattr(sys, "frozen", False) and os.path.isfile(sys.executable):
+            return sys.executable
+        env_exe = os.environ.get("IHSANNX1_EXE_PATH", "").strip()
+        if env_exe and os.path.isfile(env_exe):
+            return env_exe
+        for name in ("IHSANNX1XVELZZXD.exe", "IHSANNX1XVELZZXD-1.5.0-win-x64.exe"):
+            cand = os.path.join(BASE_DIR, name)
+            if os.path.isfile(cand):
+                return cand
+        try:
+            for fn in os.listdir(BASE_DIR):
+                if fn.lower().endswith(".exe") and "ihsan" in fn.lower():
+                    return os.path.join(BASE_DIR, fn)
+        except OSError:
+            pass
+        return None
+
+    def _detect_diskless(self) -> tuple[bool, str]:
+        """Mendeteksi lingkungan PC Warnet Diskless (CCBoot/iCafe8/Gcafe/iSCSI/PXE) agar tweak NIC tidak memicu crash/BSOD."""
+        if self._diskless_cache is not None:
+            return self._diskless_cache
+        if not IS_WINDOWS or winreg is None:
+            self._diskless_cache = (False, "")
+            return self._diskless_cache
+        try:
+            # 1. Cek service driver diskless warnet yang berjalan/aktif (Start <= 2: Boot/System/Auto)
+            diskless_services = (
+                ("CCBootPnP", "CCBoot Diskless"),
+                ("CCDisk", "CCBoot Diskless"),
+                ("CCBoot", "CCBoot Diskless"),
+                ("iCafe8", "iCafe8 Diskless"),
+                ("NBMSClient", "iCafe8 / NBMS Diskless"),
+                ("RichTech", "RichTech Diskless"),
+                ("BarClient", "Gcafe / Warnet Diskless"),
+                ("BXP", "BXP Diskless"),
+            )
+            for svc, label in diskless_services:
+                start = reg_value("HKLM", rf"SYSTEM\CurrentControlSet\Services\{svc}", "Start")
+                if isinstance(start, int) and start in (0, 1, 2):
+                    self._diskless_cache = (True, label)
+                    return self._diskless_cache
+            # 2. Cek iSCSI Boot (Start == 0 berarti OS boot dari jaringan iSCSI)
+            iscsi_start = reg_value("HKLM", r"SYSTEM\CurrentControlSet\Services\iScsiPrt", "Start")
+            if iscsi_start == 0:
+                self._diskless_cache = (True, "iSCSI Network Boot")
+                return self._diskless_cache
+            # 3. Cek PXE / Network Boot flag
+            sys_start = str(reg_value("HKLM", r"SYSTEM\CurrentControlSet\Control", "SystemStartOptions", "") or "").upper()
+            if "NETBOOT" in sys_start or "PXE" in sys_start or "ISCSI" in sys_start:
+                self._diskless_cache = (True, "Network/PXE Boot")
+                return self._diskless_cache
+        except Exception:  # noqa: BLE001
+            pass
+        self._diskless_cache = (False, "")
+        return self._diskless_cache
+
+    @staticmethod
     def _merge_gpu_pref(current) -> str:
         pairs = [p for p in str(current or "").split(";") if p.strip() and not p.strip().startswith("GpuPreference=")]
         pairs.insert(0, "GpuPreference=2")
         return ";".join(pairs) + ";"
+
+    @staticmethod
+    def _is_valid_lan_ip(ip) -> bool:
+        if not isinstance(ip, str):
+            return False
+        ip = ip.strip()
+        return bool(ip) and not ip.startswith(("0.", "127.", "169.254."))
 
     def _active_interfaces(self) -> list:
         out = []
@@ -2077,8 +2962,8 @@ class Ihsannx1API:
                             dhcp = q("DhcpIPAddress")
                             static = q("IPAddress")
                             enable_dhcp = q("EnableDHCP")
-                            ok_dhcp = enable_dhcp == 1 and isinstance(dhcp, str) and dhcp not in ("", "0.0.0.0")
-                            ok_static = isinstance(static, list) and any(x and x != "0.0.0.0" for x in static)
+                            ok_dhcp = enable_dhcp == 1 and self._is_valid_lan_ip(dhcp)
+                            ok_static = isinstance(static, list) and any(self._is_valid_lan_ip(x) for x in static)
                             if ok_dhcp or ok_static:
                                 out.append(sub)
                     except OSError:
@@ -2095,7 +2980,10 @@ class Ihsannx1API:
                     items.append(it)
         return items
 
-    def _power_active(self):
+    def _power_active(self, force: bool = False):
+        ts, cached_guid, cached_name = self._power_cache
+        if not force and cached_guid and (time.monotonic() - ts) < 10.0:
+            return cached_guid, cached_name
         ok, out, _ = run_cmd(["powercfg", "/getactivescheme"], timeout=10)
         m = GUID_RE.search(out) if ok else None
         if not m:
@@ -2103,7 +2991,9 @@ class Ihsannx1API:
         name = ""
         if "(" in out and ")" in out:
             name = out[out.index("(") + 1: out.rindex(")")].strip()
-        return m.group(0).lower(), name
+        res = (m.group(0).lower(), name)
+        self._power_cache = (time.monotonic(), res[0], res[1])
+        return res
 
     def _power_list(self) -> list:
         ok, out, _ = run_cmd(["powercfg", "/list"], timeout=10)
@@ -2253,6 +3143,9 @@ class Ihsannx1API:
 
     def create_backup(self):
         """Tombol 'Buat Backup Snapshot'. Baseline asli TIDAK ditimpa jika masih ada tweak aktif."""
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             with self._lock:
                 data = self._load_backup()
@@ -2350,12 +3243,13 @@ class Ihsannx1API:
         orig = power.get("active_scheme")
         status = "unchanged"
         if orig:
-            cur, _ = self._power_active()
+            cur, _ = self._power_active(force=True)
             if cur and cur != orig:
                 ok, _, err = run_cmd(["powercfg", "/setactive", orig], timeout=10)
                 if not ok:
                     self.add_log("Restore", f"Power plan asal gagal diaktifkan: {err.strip()}", "warn")
                     return "failed"
+                self._power_cache = (0.0, "", "")
                 status = "restored"
         for g in list(power.get("created_schemes", [])):
             if g != orig:
@@ -2404,6 +3298,9 @@ class Ihsannx1API:
 
     def restore_backup(self):
         """Mengembalikan SELURUH nilai dari backup/restore_point.json ke kondisi awal."""
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             with self._lock:
                 if not os.path.isfile(self._backup_file):
@@ -2444,6 +3341,10 @@ class Ihsannx1API:
                     except OSError as e:
                         rep["failed"].append(f"{path}: {e}")
                 rep["priorities"] = self._restore_priorities(data)
+                if (self._state.get("enabled_modules") or {}).get("cpu_anti_stutter"):
+                    run_cmd(["powercfg", "/setacvalueindex", "scheme_current", "sub_processor", "CPMINCORES", "5"], timeout=10)
+                    run_cmd(["powercfg", "/setdcvalueindex", "scheme_current", "sub_processor", "CPMINCORES", "5"], timeout=10)
+                    run_cmd(["powercfg", "/setactive", "scheme_current"], timeout=10)
                 self._release_timer()
                 self._state["emu_priority"] = False
                 self._state["enabled_modules"] = {}
@@ -2542,6 +3443,29 @@ class Ihsannx1API:
         r = self._restore_reg_items(items)
         return "ok", f"Preferensi GPU emulator dikembalikan ({r['restored']} nilai)."
 
+    def _mod_ff_smooth_frame(self, en):
+        items = self._items_for("ff_smooth_frame")
+        if en:
+            st, msg = self._reg_result_status(self._apply_reg_tweaks(items), "Free Fire Smooth Frame Pacing (Universal)")
+            return st, msg + (" Gameplay lebih mulus & bebas micro-stutter untuk No-GPU/iGPU/Ryzen/GTX/RTX." if st == "ok" else "")
+        r = self._restore_reg_items(items)
+        return ("admin_required" if r["denied"] else "ok"), f"Pengaturan Frame Pacing dikembalikan ({r['restored']} nilai)."
+
+    def _mod_cpu_anti_stutter(self, en):
+        self._require_backup()
+        if en:
+            ok1, _, err1 = run_cmd(["powercfg", "/setacvalueindex", "scheme_current", "sub_processor", "CPMINCORES", "100"], timeout=10)
+            ok2, _, _ = run_cmd(["powercfg", "/setdcvalueindex", "scheme_current", "sub_processor", "CPMINCORES", "100"], timeout=10)
+            run_cmd(["powercfg", "/setactive", "scheme_current"], timeout=10)
+            if ok1 or ok2:
+                return "ok", "CPU Unpark (CPMINCORES=100%) aktif — seluruh core CPU siap tanpa delay/kaku."
+            return "error", f"Gagal mengatur CPU Core Parking ({err1.strip() or 'dibatasi sistem'})."
+        # Kembalikan ke nilai baku Windows (5% AC / 5% DC) atau power plan asli
+        run_cmd(["powercfg", "/setacvalueindex", "scheme_current", "sub_processor", "CPMINCORES", "5"], timeout=10)
+        run_cmd(["powercfg", "/setdcvalueindex", "scheme_current", "sub_processor", "CPMINCORES", "5"], timeout=10)
+        run_cmd(["powercfg", "/setactive", "scheme_current"], timeout=10)
+        return "ok", "CPU Core Parking dikembalikan ke pengelolaan baku Windows."
+
     def _mod_mouse_raw(self, en):
         items = self._items_for("mouse_raw")
         if en:
@@ -2613,6 +3537,9 @@ class Ihsannx1API:
             return {"status": "error", "message": str(e)}
 
     def boost_emulator_fps(self, enable=True, multiplier=2):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             if not self._is_admin:
                 return {"status": "admin_required",
@@ -2686,6 +3613,7 @@ class Ihsannx1API:
             if g in listed:
                 ok, _, _ = run_cmd(["powercfg", "/setactive", g], timeout=10)
                 if ok:
+                    self._power_cache = (0.0, "", "")
                     return "ok", f"Power plan {'Ultimate' if g == POWER_ULTIMATE else 'High'} Performance aktif."
         for g in order:  # skema tersembunyi -> duplikasi resmi via powercfg
             ok, out, _ = run_cmd(["powercfg", "/duplicatescheme", g], timeout=15)
@@ -2699,6 +3627,7 @@ class Ihsannx1API:
                 self._save_backup(data)
             ok, _, _ = run_cmd(["powercfg", "/setactive", new], timeout=10)
             if ok:
+                self._power_cache = (0.0, "", "")
                 return "ok", f"Power plan {'Ultimate' if g == POWER_ULTIMATE else 'High'} Performance dibuat & aktif."
         return "error", ("Power plan performa tidak tersedia (sistem Modern Standby / dibatasi kebijakan). "
                          "Tidak ada perubahan yang dibuat.")
@@ -2723,12 +3652,26 @@ class Ihsannx1API:
         return ("admin_required" if r["denied"] else "ok"), "Network throttling dikembalikan ke nilai asli."
 
     def _mod_net_nagle(self, en):
-        items = self._items_for("net_nagle")
-        if not items:
-            return "error", "Tidak ada adapter jaringan aktif."
         if en:
+            items = self._items_for("net_nagle")
+            if not items:
+                return "error", "Tidak ada adapter jaringan aktif (router/kabel jaringan terputus)."
             st, msg = self._reg_result_status(self._apply_reg_tweaks(items), "Nagle OFF")
             return st, msg + (" Berlaku penuh setelah reconnect jaringan." if st == "ok" else "")
+        # Saat menonaktifkan, pulihkan juga adapter yang tercatat di backup meski router sedang dicabut/offline.
+        items = list(self._items_for("net_nagle"))
+        seen = {(it[0], it[1], it[2]) for it in items}
+        data = self._load_backup() or {}
+        for entry in (data.get("registry") or {}).values():
+            p = str(entry.get("path") or "")
+            n = str(entry.get("name") or "")
+            if p.startswith(TCPIP_IF_KEY + "\\") and n in ("TcpAckFrequency", "TCPNoDelay"):
+                key_tuple = (entry["root"], p, n)
+                if key_tuple not in seen:
+                    seen.add(key_tuple)
+                    items.append((entry["root"], p, n, None, REG_DWORD))
+        if not items:
+            return "ok", "Tidak ada pengaturan TCP adapter yang perlu dikembalikan."
         r = self._restore_reg_items(items)
         return ("admin_required" if r["denied"] else "ok"), "Pengaturan TCP adapter dikembalikan ke nilai asli."
 
@@ -2770,6 +3713,15 @@ class Ihsannx1API:
             return "error", "Folder temp/cache Disk C tidak ditemukan."
 
         bundle_nc = os.path.normcase(os.path.realpath(BUNDLE_DIR))
+        protected_dirs = {bundle_nc}
+        for pdir in (os.environ.get("IHSANNX1_WEBVIEW_CACHE"),
+                     os.path.join(local_app, "IHSANNX1") if local_app else ""):
+            if pdir:
+                try:
+                    protected_dirs.add(os.path.normcase(os.path.realpath(pdir)))
+                except OSError:
+                    pass
+        protected_prefixes = ("_mei", "ihsannx1_rt", "ebwebview", "webview2", "pywebview", "ccboot", "icafe", "gcafe", "smartbilling")
         removed = skipped = 0
         freed = 0
         for root in roots:
@@ -2778,7 +3730,8 @@ class Ihsannx1API:
                 keep = []
                 for d in dirnames:
                     full = os.path.join(dirpath, d)
-                    if os.path.normcase(os.path.realpath(full)) == bundle_nc or d.startswith("_MEI"):
+                    dl = d.lower()
+                    if os.path.normcase(os.path.realpath(full)) in protected_dirs or dl.startswith(protected_prefixes):
                         continue
                     try:
                         st = os.lstat(full)
@@ -2948,10 +3901,12 @@ class Ihsannx1API:
                 elif not gpu["hags_capable"]:
                     sup, reason = False, f"{gpu['name']} tidak mendukung HAGS"
             elif mid == "gpu_pref_emulator":
-                if not gpu.get("hybrid"):
-                    sup, reason = False, "Hanya 1 GPU fisik - tidak diperlukan"
-                elif not self._emu_exe_candidates(emu):
+                if not self._emu_exe_candidates(emu):
                     sup, reason = False, "HD-Player.exe tidak ditemukan"
+            elif mid == "ff_smooth_frame":
+                pass
+            elif mid == "cpu_anti_stutter":
+                pass
             elif mid == "emu_highfps":
                 if not self._conf_paths():
                     sup, reason = False, "bluestacks.conf tidak ditemukan"
@@ -2969,9 +3924,16 @@ class Ihsannx1API:
             elif mid == "emu_priority":
                 if not emu.get("running"):
                     reason = "Menunggu emulator berjalan"
+            elif mid == "net_throttle":
+                is_dl, dl_name = self._detect_diskless()
+                if is_dl:
+                    sup, reason = False, f"Dinonaktifkan otomatis pada PC Diskless ({dl_name}) demi mencegah crash jaringan"
             elif mid == "net_nagle":
-                if not self._active_interfaces():
-                    sup, reason = False, "Tidak ada adapter jaringan aktif"
+                is_dl, dl_name = self._detect_diskless()
+                if is_dl:
+                    sup, reason = False, f"Dinonaktifkan otomatis pada PC Diskless ({dl_name}) demi mencegah crash LAN/iSCSI"
+                elif not self._active_interfaces():
+                    sup, reason = False, "Tidak ada adapter jaringan aktif (mode offline / router terputus)"
         except Exception as e:  # noqa: BLE001
             sup, reason = False, f"Pemeriksaan gagal: {e}"
         return {"supported": sup, "reason": reason, "needs_admin": bool(mod["admin"] and not self._is_admin)}
@@ -2987,6 +3949,11 @@ class Ihsannx1API:
             if mid == "gpu_pref_emulator":
                 return any("GpuPreference=2" in str(reg_value("HKCU", GPU_PREF_KEY, e, ""))
                            for e in self._emu_exe_candidates())
+            if mid == "ff_smooth_frame":
+                return (reg_value("HKLM", r"SOFTWARE\Microsoft\Windows\DWM", "OverlayTestMode") == 5
+                        and reg_value("HKCU", r"System\GameConfigStore", "GameDVR_FSEBehaviorMode") == 2)
+            if mid == "cpu_anti_stutter":
+                return bool((self._state.get("enabled_modules") or {}).get("cpu_anti_stutter"))
             if mid == "mouse_raw":
                 return Native.get_mouse()[2] == 0
             if mid == "aim_curve":
@@ -3069,6 +4036,9 @@ class Ihsannx1API:
             return {"status": "error", "message": str(e), "modules": []}
 
     def toggle_module(self, module_id, enabled):
+        guard = self._license_guard()
+        if guard:
+            return guard
         mod = MODULE_INDEX.get(str(module_id))
         if not mod:
             return {"status": "error", "message": f"Modul tidak dikenal: {module_id}"}
@@ -3112,6 +4082,9 @@ class Ihsannx1API:
         return {"gpu": "GPU & Display", "input": "Input & DPI", "emulator": "Emulator", "netos": "Jaringan & OS"}.get(cat, cat)
 
     def run_action(self, action_id):
+        guard = self._license_guard()
+        if guard:
+            return guard
         mod = MODULE_INDEX.get(str(action_id))
         if not mod or mod["type"] != "action":
             return {"status": "error", "message": f"Aksi tidak dikenal: {action_id}"}
@@ -3126,6 +4099,9 @@ class Ihsannx1API:
         return {"status": status, "module": action_id, "message": msg}
 
     def optimize_all(self):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             ok, msg = self._ensure_backup()
             if not ok:
@@ -3187,6 +4163,9 @@ class Ihsannx1API:
             return {"status": "error", "message": str(e)}
 
     def apply_dpi_calibration(self, mouse_sens, emu_dpi=None, disable_accel=True):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             sens = int(mouse_sens)
             dpi = int(emu_dpi) if emu_dpi not in (None, "", 0) else None
@@ -3296,6 +4275,9 @@ class Ihsannx1API:
             return {"status": "error", "message": str(e)}
 
     def apply_aim_preset(self, emu_width=None, emu_height=None, emu_dpi=None):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             ok, msg = self._ensure_backup()
             if not ok:
@@ -3341,6 +4323,9 @@ class Ihsannx1API:
             return {"status": "error", "message": str(e), "items": []}
 
     def run_regedit_tweaks(self, tweak_id=None):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             ok, msg = self._ensure_backup()
             if not ok:
@@ -3353,16 +4338,12 @@ class Ihsannx1API:
                 reg_write(h, p, n, v, t)
             if IS_WINDOWS:
                 try:
-                    u32 = ctypes.windll.user32
                     if any(n == "MouseSpeed" for _, _, n, _, _ in tw["specs"]):
-                        arr = (ctypes.c_int * 3)(0, 0, 0)
-                        u32.SystemParametersInfoW(SPI_SETMOUSE, 0, ctypes.byref(arr), 0x03)
+                        Native.set_mouse(0, 0, 0, persist=True)
                     if tw.get("live_speed") is not None:
-                        u32.SystemParametersInfoW(SPI_SETMOUSESPEED, 0, ctypes.c_void_p(int(tw["live_speed"])), 0x03)
-                except Exception:
+                        Native.set_mouse_speed(int(tw["live_speed"]), persist=True)
+                except Exception:  # noqa: BLE001
                     pass
-            self._state["active_regedit_tweak"] = tw["id"]
-            self._save_state()
             self._state["active_regedit_tweak"] = tw["id"]
             self._save_state()
             msg_out = f"{tw['title']} berhasil dijalankan & dibackup. Saran DPI: {tw['saran_dpi']} | Saran X/Y: {tw['saran_x']} / {tw['saran_y']}."
@@ -3377,6 +4358,9 @@ class Ihsannx1API:
             return {"status": "error", "message": str(e)}
 
     def restart_pc(self):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             if not IS_WINDOWS:
                 return {"status": "error", "message": "Hanya untuk Windows."}
@@ -3421,11 +4405,9 @@ class Ihsannx1API:
         try:
             if self._is_admin:
                 return {"status": "ok", "message": "Aplikasi sudah berjalan sebagai Administrator."}
-            if getattr(sys, "frozen", False):
-                exe, params = sys.executable, ""
-            elif os.environ.get("IHSANNX1_APP_DIR"):
-                exe = os.path.join(BASE_DIR, "IHSANNX1XVELZZXD-1.5.0-win-x64.exe")
-                params = ""
+            launcher_exe = self._resolve_launcher_exe()
+            if launcher_exe:
+                exe, params = launcher_exe, ""
             else:
                 exe, params = sys.executable, f'"{os.path.abspath(__file__)}"'
             rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, params, BASE_DIR, 1)
@@ -3457,6 +4439,9 @@ class Ihsannx1API:
             return {"status": "error", "message": str(e)}
 
     def update_setting(self, key, value):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             val = bool(value)
             if key == "autostart_bg":
@@ -3487,6 +4472,9 @@ class Ihsannx1API:
 
     def set_drag_config(self, enabled=None, hotkey_vk=None, hotkey_name=None,
                         drag_px=None, interval_ms=None, only_emulator=None, drag_mode=None):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             prev = self._drag.enabled
             self._drag.configure(enabled=enabled, hotkey_vk=hotkey_vk, hotkey_name=hotkey_name,
@@ -3528,6 +4516,9 @@ class Ihsannx1API:
     def set_stabilizer_config(self, stabilize_enabled=None, stabilize_level=None,
                               head_lock_mode=None, max_drag_cap=None,
                               stabilize_hotkey_vk=None, stabilize_hotkey_name=None):
+        guard = self._license_guard()
+        if guard:
+            return guard
         try:
             prev = self._drag.stabilize_enabled
             if stabilize_enabled:
@@ -3536,8 +4527,7 @@ class Ihsannx1API:
                     return {"status": "error", "message": msg_b}
                 if IS_WINDOWS:
                     try:
-                        arr = (ctypes.c_int * 3)(0, 0, 0)
-                        ctypes.windll.user32.SystemParametersInfoW(SPI_SETMOUSE, 0, ctypes.byref(arr), 0x03)
+                        Native.set_mouse(0, 0, 0, persist=True)
                     except Exception:  # noqa: BLE001
                         pass
             self._drag.configure(
@@ -3566,6 +4556,114 @@ class Ihsannx1API:
                    f"Level: {st_data['stabilize_level']}/10 | Anti-Overdrag: {st_data['max_drag_cap']}px")
             self.add_log("Shot Stabilizer", msg, "ok" if st_data["stabilize_enabled"] else "info")
             return {"status": "ok", "message": msg, **st_data}
+        except Exception as e:  # noqa: BLE001
+            return {"status": "error", "message": str(e)}
+
+    def _on_nr_hotkey_toggle(self, enabled: bool):
+        self._state.setdefault("no_recoil", {})["enabled"] = bool(enabled)
+        self._save_state()
+        self.add_log("No Recoil", f"Get Zero Recoil via Shortcut: {'AKTIF' if enabled else 'NONAKTIF'}",
+                     "ok" if enabled else "info")
+
+    def get_no_recoil_status(self):
+        try:
+            snap = self._drag.snapshot()
+            nr = self._state.get("no_recoil") or {}
+            curve_mode = nr.get("curve_mode", "linear")
+            if curve_mode not in ("linear", "natural"):
+                curve_mode = "linear"
+            cur_x = reg_value("HKCU", MOUSE_KEY, "SmoothMouseXCurve")
+            applied_curve = "linear" if cur_x == LINEAR_MOUSE_X else ("natural" if cur_x == NATURAL_MOUSE_X else "default")
+            return {
+                "status": "ok",
+                "enabled": snap["no_recoil_enabled"],
+                "curve_mode": curve_mode,
+                "applied_curve": applied_curve,
+                "strength": snap["no_recoil_strength"],
+                "focus_mode": snap["no_recoil_focus"],
+                "head_cap": snap["no_recoil_cap"],
+                "hotkey_vk": snap["no_recoil_hotkey_vk"],
+                "hotkey_name": snap["no_recoil_hotkey_name"],
+            }
+        except Exception as e:  # noqa: BLE001
+            return {"status": "error", "message": str(e)}
+
+    def apply_no_recoil(self, enabled=True, curve_mode="linear", strength=7,
+                        focus_mode="head_only", head_cap=110,
+                        hotkey_vk=None, hotkey_name=None):
+        guard = self._license_guard()
+        if guard:
+            return guard
+        try:
+            cmode = "natural" if str(curve_mode).lower() == "natural" else "linear"
+            fmode = "spray_control" if str(focus_mode).lower() == "spray_control" else "head_only"
+            prev = self._drag.no_recoil_enabled
+            ok, msg_b = self._ensure_backup()
+            if not ok:
+                return {"status": "error", "message": msg_b}
+            cx, cy = (NATURAL_MOUSE_X, NATURAL_MOUSE_Y) if cmode == "natural" else (LINEAR_MOUSE_X, LINEAR_MOUSE_Y)
+            specs = [
+                ("HKCU", MOUSE_KEY, "MouseSpeed", "0", REG_SZ),
+                ("HKCU", MOUSE_KEY, "MouseThreshold1", "0", REG_SZ),
+                ("HKCU", MOUSE_KEY, "MouseThreshold2", "0", REG_SZ),
+                ("HKCU", MOUSE_KEY, "SmoothMouseXCurve", cx, REG_BINARY),
+                ("HKCU", MOUSE_KEY, "SmoothMouseYCurve", cy, REG_BINARY),
+            ]
+            self._apply_reg_tweaks(specs)
+            if IS_WINDOWS:
+                try:
+                    Native.set_mouse(0, 0, 0, persist=True)
+                except Exception:  # noqa: BLE001
+                    pass
+            self._drag.configure(
+                no_recoil_enabled=bool(enabled),
+                no_recoil_strength=strength,
+                no_recoil_focus=fmode,
+                no_recoil_cap=head_cap,
+                no_recoil_hotkey_vk=hotkey_vk,
+                no_recoil_hotkey_name=hotkey_name,
+            )
+            snap = self._drag.snapshot()
+            if bool(enabled) != prev:
+                _play_toggle_sound(bool(enabled))
+            nr_data = {
+                "enabled": snap["no_recoil_enabled"],
+                "curve_mode": cmode,
+                "strength": snap["no_recoil_strength"],
+                "focus_mode": snap["no_recoil_focus"],
+                "head_cap": snap["no_recoil_cap"],
+                "hotkey_vk": snap["no_recoil_hotkey_vk"],
+                "hotkey_name": snap["no_recoil_hotkey_name"],
+            }
+            self._state["no_recoil"] = nr_data
+            self._state.setdefault("enabled_modules", {})["aim_curve"] = True
+            self._state.setdefault("enabled_modules", {})["mouse_raw"] = True
+            self._save_state()
+            focus_lbl = "Head Only Precision" if fmode == "head_only" else "Spray Control"
+            msg = (f"Get Zero Recoil ({cmode.upper()} // {focus_lbl}): "
+                   f"{'AKTIF' if nr_data['enabled'] else 'KURVA DITERAPKAN'} | "
+                   f"Strength {nr_data['strength']}/10 | Head Cap {nr_data['head_cap']}px | Shortcut {nr_data['hotkey_name']}")
+            self.add_log("No Recoil", msg, "ok")
+            return {"status": "ok", "message": msg, "applied_curve": cmode, **nr_data}
+        except Exception as e:  # noqa: BLE001
+            return {"status": "error", "message": str(e)}
+
+    def revert_no_recoil(self):
+        guard = self._license_guard()
+        if guard:
+            return guard
+        try:
+            self._drag.configure(no_recoil_enabled=False)
+            self._restore_reg_items(self._items_for("aim_curve"))
+            self._apply_live_input_from_registry()
+            nr = self._state.setdefault("no_recoil", {})
+            nr["enabled"] = False
+            self._state.setdefault("enabled_modules", {})["aim_curve"] = False
+            self._save_state()
+            _play_toggle_sound(False)
+            msg = "No Recoil & Kurva Mouse berhasil di-REVERT ke pengaturan baku Windows."
+            self.add_log("No Recoil", msg, "ok")
+            return {"status": "ok", "message": msg, **self.get_no_recoil_status()}
         except Exception as e:  # noqa: BLE001
             return {"status": "error", "message": str(e)}
 
@@ -3631,41 +4729,44 @@ def _start_asset_server(root_dir: str):
             self._serve(head_only=False)
 
         def _serve(self, head_only: bool):
-            full = self._resolve()
-            if not full:
-                self.send_error(404)
-                return
-            size = os.path.getsize(full)
-            ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
-            rng = self.headers.get("Range")
-            start, end = 0, size - 1
-            status = 200
-            if rng and rng.startswith("bytes="):
-                spec = rng[6:].split(",")[0].strip()
-                s_part, _, e_part = spec.partition("-")
-                if s_part:
-                    start = max(0, int(s_part))
-                    end = min(size - 1, int(e_part)) if e_part else size - 1
-                elif e_part:
-                    start = max(0, size - int(e_part))
-                if start > end or start >= size:
-                    self.send_response(416)
-                    self.send_header("Content-Range", f"bytes */{size}")
-                    self.end_headers()
-                    return
-                status = 206
-            length = max(0, end - start + 1)
-            self.send_response(status)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Content-Length", str(length))
-            self.send_header("Cache-Control", "no-store")
-            if status == 206:
-                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-            self.end_headers()
-            if head_only or length == 0:
-                return
             try:
+                full = self._resolve()
+                if not full:
+                    self.send_error(404)
+                    return
+                size = os.path.getsize(full)
+                ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
+                rng = self.headers.get("Range")
+                start, end = 0, size - 1
+                status = 200
+                if rng and rng.startswith("bytes="):
+                    try:
+                        spec = rng[6:].split(",")[0].strip()
+                        s_part, _, e_part = spec.partition("-")
+                        if s_part:
+                            start = max(0, int(s_part))
+                            end = min(size - 1, int(e_part)) if e_part else size - 1
+                        elif e_part:
+                            start = max(0, size - int(e_part))
+                        if start > end or start >= size:
+                            self.send_response(416)
+                            self.send_header("Content-Range", f"bytes */{size}")
+                            self.end_headers()
+                            return
+                        status = 206
+                    except ValueError:
+                        start, end, status = 0, size - 1, 200
+                length = max(0, end - start + 1)
+                self.send_response(status)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Length", str(length))
+                self.send_header("Cache-Control", "no-store")
+                if status == 206:
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                self.end_headers()
+                if head_only or length == 0:
+                    return
                 with open(full, "rb") as f:
                     f.seek(start)
                     rem = length
@@ -3675,11 +4776,16 @@ def _start_asset_server(root_dir: str):
                             break
                         self.wfile.write(chunk)
                         rem -= len(chunk)
-            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
                 pass
 
     class ThreadedServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
         daemon_threads = True
+        allow_reuse_address = True
+
+        def handle_error(self, request, client_address):
+            # Abaikan putus koneksi klien/socket lokal saat jaringan/router berubah agar tidak crash.
+            pass
 
     srv = ThreadedServer(("127.0.0.1", 0), RangeHandler)
     port = srv.server_address[1]
@@ -3687,7 +4793,109 @@ def _start_asset_server(root_dir: str):
     return srv, port
 
 
+def _unblock_runtime_files() -> None:
+    """Menghapus Mark-of-the-Web (:Zone.Identifier) pada DLL kritis agar .NET/pythonnet tidak crash saat dibuka dari ZIP."""
+    if not IS_WINDOWS:
+        return
+    try:
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.DeleteFileW.argtypes = [ctypes.c_wchar_p]
+        k32.DeleteFileW.restype = ctypes.c_int
+        rel_targets = [
+            os.path.join("pythonnet", "runtime", "Python.Runtime.dll"),
+            os.path.join("clr_loader", "ffi", "dlls", "amd64", "ClrLoader.dll"),
+            os.path.join("clr_loader", "ffi", "dlls", "x86", "ClrLoader.dll"),
+            os.path.join("webview", "lib", "Microsoft.Web.WebView2.Core.dll"),
+            os.path.join("webview", "lib", "Microsoft.Web.WebView2.WinForms.dll"),
+            os.path.join("webview", "lib", "runtimes", "win-x64", "native", "WebView2Loader.dll"),
+            os.path.join("webview", "lib", "runtimes", "win-x86", "native", "WebView2Loader.dll"),
+            os.path.join("assets", "UncapEngine.dll"),
+        ]
+        for rel in rel_targets:
+            full = os.path.join(BUNDLE_DIR, rel)
+            if os.path.isfile(full):
+                k32.DeleteFileW(full + ":Zone.Identifier")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _prepare_offline_runtime_env() -> str:
+    """Siapkan config .NET offline (tanpa cek CRL internet & izinkan load DLL lokal) + WebView2 tanpa proxy WPAD."""
+    cache_base = os.path.join(os.environ.get("LOCALAPPDATA") or BASE_DIR, "IHSANNX1")
+    try:
+        os.makedirs(cache_base, exist_ok=True)
+    except OSError:
+        cache_base = os.path.join(BASE_DIR, "backup")
+        try:
+            os.makedirs(cache_base, exist_ok=True)
+        except OSError:
+            pass
+
+    # 1. Config AppDomain .NET Framework untuk pythonnet/clr_loader agar tidak hang/crash saat router dicabut (offline CRL)
+    #    dan tidak diblokir Mark-of-the-Web (loadFromRemoteSources).
+    if not os.environ.get("PYTHONNET_NETFX_CONFIG_FILE"):
+        cfg_path = os.path.join(cache_base, "netfx_offline.config")
+        cfg_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<configuration>\n'
+            '  <runtime>\n'
+            '    <loadFromRemoteSources enabled="true"/>\n'
+            '    <generatePublisherEvidence enabled="false"/>\n'
+            '  </runtime>\n'
+            '</configuration>\n'
+        )
+        try:
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                f.write(cfg_xml)
+            os.environ["PYTHONNET_NETFX_CONFIG_FILE"] = cfg_path
+        except OSError:
+            pass
+
+    # 2. Paksa WebView2 bypass proxy/WPAD warnet & matikan background networking agar tidak hang saat router dicabut.
+    extra_args = "--no-proxy-server --disable-background-networking --disable-component-update"
+    cur_args = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "").strip()
+    if "--no-proxy-server" not in cur_args:
+        os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (cur_args + " " + extra_args).strip()
+
+    # 3. Folder cache WebView2 permanen (di luar %TEMP% agar tidak terhapus saat Pembersih Disk C berjalan).
+    wv_cache = os.path.join(cache_base, "webview_cache")
+    try:
+        os.makedirs(wv_cache, exist_ok=True)
+        os.environ["IHSANNX1_WEBVIEW_CACHE"] = wv_cache
+        return wv_cache
+    except OSError:
+        return ""
+
+
 def main():
+    if "--self-test" in sys.argv:
+        _unblock_runtime_files()
+        wv_cache = _prepare_offline_runtime_env()
+        import clr  # noqa: F401
+        import webview  # noqa: F401
+        import webview.platforms.winforms as wf  # noqa: F401
+        missing_assets = [p for p in (UI_FILE, VIDEO_FILE, ICON_FILE, UNCAP_DLL) if not os.path.isfile(p)]
+        if missing_assets:
+            raise FileNotFoundError(f"Aset hilang: {missing_assets}")
+        api = Ihsannx1API(log_to_file=False, start_monitor=False, require_license=True)
+        # Verifikasi lock screen memblokir panggilan fitur sebelum lisensi valid
+        blocked = api.toggle_module("mouse_raw", True)
+        if blocked.get("code") != "license_required":
+            raise RuntimeError(f"License guard gagal memblokir: {blocked}")
+        hwid = api._get_hwid()
+        if not hwid.startswith("IHX-") or len(hwid) < 20:
+            raise RuntimeError(f"HWID tidak valid: {hwid}")
+        st = api.get_system_stats()
+        mods = api.get_modules()
+        prof = api.get_emulator_profile()
+        api._shutdown()
+        if st.get("status") != "ok" or mods.get("status") != "ok" or prof.get("status") != "ok":
+            raise RuntimeError(f"Self-test gagal: stats={st.get('status')} mods={mods.get('status')} prof={prof.get('status')}")
+        out_path = os.path.join(BASE_DIR, "selftest_ok.txt")
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(f"OK v{APP_VERSION} renderer={wf.renderer} hwid={hwid} bundle={BUNDLE_DIR} modules={len(mods.get('modules', []))} locked_guard=PASS\n")
+        return
+
     if IS_WINDOWS and not Native.is_admin() and "--background" not in sys.argv:
         try:
             exe = sys.executable
@@ -3704,6 +4912,8 @@ def main():
             0x30,
         )
         sys.exit(1)
+    _unblock_runtime_files()
+    wv_cache = _prepare_offline_runtime_env()
     try:
         import webview  # pywebview
     except ImportError:
@@ -3716,7 +4926,11 @@ def main():
             pass
     api = Ihsannx1API()
     if "--background" in sys.argv:
-        # Mode latar belakang saat Windows startup: jalankan daemon auto-boost & timer jika aktif
+        # Mode latar belakang saat Windows startup: wajib validasi lisensi online sebelum mengaktifkan boost
+        lic = api.validate_saved_license()
+        if not lic.get("licensed"):
+            api._shutdown()
+            return
         en_map = api._state.get("enabled_modules") or {}
         if en_map.get("timer_res"):
             try:
@@ -3734,8 +4948,17 @@ def main():
     if not os.path.isfile(UI_FILE):
         print(f"UI tidak ditemukan: {UI_FILE}")
         sys.exit(1)
-    srv, port = _start_asset_server(BUNDLE_DIR)
-    url = f"http://127.0.0.1:{port}/ui/index.html"
+    srv = None
+    try:
+        srv, port = _start_asset_server(BUNDLE_DIR)
+        url = f"http://127.0.0.1:{port}/ui/index.html"
+    except OSError as e:
+        api.add_log("Jaringan", f"Server aset lokal 127.0.0.1 gagal ({e}) - beralih ke mode file lokal.", "warn")
+        try:
+            webview.settings["ALLOW_FILE_URLS"] = True
+        except Exception:  # noqa: BLE001
+            pass
+        url = UI_FILE
     window = webview.create_window(
         title="IHSANNX1XVELZZXD // PERFORMANCE ENGINE",
         url=url,
@@ -3751,14 +4974,22 @@ def main():
     except Exception:  # noqa: BLE001
         pass
     try:
-        webview.start(icon=ICON_FILE if os.path.isfile(ICON_FILE) else None, debug="--debug" in sys.argv)
+        start_kwargs = {
+            "icon": ICON_FILE if os.path.isfile(ICON_FILE) else None,
+            "debug": "--debug" in sys.argv,
+        }
+        if wv_cache:
+            start_kwargs["private_mode"] = False
+            start_kwargs["storage_path"] = wv_cache
+        webview.start(**start_kwargs)
     finally:
         api._shutdown()
-        try:
-            srv.shutdown()
-            srv.server_close()
-        except Exception:  # noqa: BLE001
-            pass
+        if srv is not None:
+            try:
+                srv.shutdown()
+                srv.server_close()
+            except Exception:  # noqa: BLE001
+                pass
 
 
 if __name__ == "__main__":
